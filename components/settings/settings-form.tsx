@@ -93,7 +93,7 @@ export function SettingsForm({ initial, account, server }: Props) {
             <i className="dot !bg-current" />
             {view.providerReady ? `ready · ${view.values.provider}` : view.providerProblem}
           </span>
-          {server.mockForced && <span className="pill bg-sky font-mono !text-[13px] !font-normal text-ink">MOCK=1 is set on the server: every run uses the mock brain</span>}
+          {server.mockForced && <span className="pill bg-sky font-mono !text-[13px] !font-normal leading-snug text-ink max-sm:h-auto max-sm:whitespace-normal max-sm:rounded-[18px] max-sm:py-2">MOCK=1 is set on the server: every run uses the mock brain</span>}
         </div>
       </header>
 
