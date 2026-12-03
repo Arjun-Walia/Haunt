@@ -1,36 +1,38 @@
-import { FilmIndex, FilmReader, LandingHud } from "@/components/landing/landing-hud";
-import { Film } from "@/components/landing/film";
-import { DoorScene, ErrandScene, GhostsScene, OpenScene, WhatScene } from "@/components/landing/scenes-a";
-import { FrictionScene, HateScene, HesitateScene, OutroScene, ReleaseScene, ReportScene, RerunScene } from "@/components/landing/scenes-b";
-import { assetAvailability } from "@/lib/assets-server";
+import { FilmProvider } from "@/components/film/engine";
+import { FilmHud, FilmIndex, FilmReader, ScrollHint } from "@/components/film/hud";
+import { FrictionScene, HesitateScene, ReleaseScene } from "@/components/film/scenes/middle";
+import { HateScene, OutroScene, ReportScene, RerunScene } from "@/components/film/scenes/closing";
+import { OpenScene, WhatScene } from "@/components/film/scenes/opening";
+import { DoorScene, ErrandScene, GhostsScene } from "@/components/film/scenes/table";
 import { getUser } from "@/lib/session";
 
+/** The landing film: one fixed stage, scenes driven by a single scroll timeline. */
 export default async function Home() {
-  const [user, assets] = [await getUser(), assetAvailability()];
-  const isSignedIn = Boolean(user);
+  const isSignedIn = Boolean(await getUser());
   return (
-    <Film>
+    <FilmProvider>
       <a href="/log" className="pill pill-pink fixed left-4 top-4 z-[90] -translate-y-24 focus:translate-y-0">
         Skip to the text
       </a>
       <div className="grain" aria-hidden />
-      <LandingHud isSignedIn={isSignedIn} />
+      <FilmHud isSignedIn={isSignedIn} />
       <FilmIndex isSignedIn={isSignedIn} />
       <FilmReader />
+      <ScrollHint />
       <main>
-        <OpenScene assets={assets} />
+        <OpenScene />
         <WhatScene />
-        <GhostsScene assets={assets} />
-        <DoorScene assets={assets} />
-        <ErrandScene assets={assets} />
-        <ReleaseScene assets={assets} />
-        <HesitateScene assets={assets} />
-        <FrictionScene assets={assets} />
+        <GhostsScene />
+        <DoorScene />
+        <ErrandScene />
+        <ReleaseScene />
+        <HesitateScene />
+        <FrictionScene />
         <ReportScene />
-        <RerunScene assets={assets} />
+        <RerunScene />
         <HateScene />
         <OutroScene isSignedIn={isSignedIn} />
       </main>
-    </Film>
+    </FilmProvider>
   );
 }

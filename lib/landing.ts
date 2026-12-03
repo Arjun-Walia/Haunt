@@ -1,29 +1,3 @@
-/** Chapters of the landing film. Shared by the HUD crumb, the index overlay and the plain-text reader. */
-export interface Chapter {
-  id: string;
-  mark: string;
-  title: string;
-  /** Crumb shown in the HUD while this chapter is on screen. */
-  crumb: string;
-  /** Wall colour used for the index polaroid. */
-  wall: string;
-}
-
-export const CHAPTERS: Chapter[] = [
-  { id: "open", mark: "H", title: "haunt.log", crumb: "", wall: "#0f3ed4" },
-  { id: "what", mark: "?", title: "what this is", crumb: "## what this is", wall: "#0f3ed4" },
-  { id: "ghosts", mark: "G", title: "the ghosts", crumb: "## the ghosts", wall: "#ffabc8" },
-  { id: "door", mark: "1", title: "give them a door", crumb: "### 1. give them a door", wall: "#5d9dc5" },
-  { id: "errand", mark: "2", title: "give them an errand", crumb: "### 2. give them an errand", wall: "#a67325" },
-  { id: "release", mark: "3", title: "release them", crumb: "### 3. release them", wall: "#004edf" },
-  { id: "hesitate", mark: "4", title: "watch them hesitate", crumb: "### 4. watch them hesitate", wall: "#cb9cf8" },
-  { id: "friction", mark: "5", title: "feel the friction", crumb: "### 5. feel the friction", wall: "#201e1f" },
-  { id: "report", mark: "6", title: "read the report", crumb: "### 6. read the report", wall: "#69b488" },
-  { id: "rerun", mark: "7", title: "fix one thing, send them again", crumb: "### 7. fix one thing, send them again", wall: "#ffabc8" },
-  { id: "hate", mark: "±", title: "things ghosts hate / love", crumb: "## things ghosts hate", wall: "#f4efe8" },
-  { id: "outro", mark: "— g.", title: "every app is haunted. might as well know by whom.", crumb: "— the ghosts", wall: "#201e1f" },
-];
-
 export const OPEN_LINES = [
   "a field guide for the people who build the doors.",
   "not a test suite. not a heatmap. not a survey.",

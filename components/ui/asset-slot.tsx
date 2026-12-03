@@ -20,7 +20,7 @@ export function AssetSlot({ asset, isAvailable, className = "", sizes = "50vw", 
         width={spec.width}
         height={spec.height}
         sizes={sizes}
-        priority={priority}
+        preload={priority}
         className={`h-full w-full object-contain ${className}`}
         draggable={false}
       />
