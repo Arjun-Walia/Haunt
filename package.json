@@ -1,0 +1,14 @@
+{
+  "name": "haunt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Send a swarm of ghost users into your app before real ones arrive.",
+  "type": "module",
+  "scripts": {
+    "brand:trace": "python scripts/trace_wordmark.py",
+    "brand:assets": "node scripts/generate-brand-assets.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}
