@@ -9,3 +9,12 @@ runs/
 .DS_Store
 Thumbs.db
 __pycache__/
+data/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+playwright-report/
+test-results/
+coverage/
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache

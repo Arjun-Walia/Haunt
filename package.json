@@ -3,12 +3,41 @@
   "version": "0.1.0",
   "private": true,
   "description": "Send a swarm of ghost users into your app before real ones arrive.",
-  "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "brand:trace": "python scripts/trace_wordmark.py",
     "brand:assets": "node scripts/generate-brand-assets.mjs"
   },
   "devDependencies": {
-    "sharp": "^0.35.6"
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@xyflow/react": "^13.0.3",
+    "better-auth": "^1.7.29",
+    "clsx": "^2.1.1",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.87.0",
+    "motion": "^14.14.0",
+    "next": "16.5.0",
+    "playwright": "^1.65.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   }
 }
