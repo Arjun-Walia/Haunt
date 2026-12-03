@@ -245,8 +245,8 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
         </AnimatePresence>
       </section>
 
-      <footer className="sticky bottom-4 z-30">
-        <div className="flex flex-col gap-4 rounded-full bg-paper p-2 pl-6 text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] md:flex-row md:items-center md:justify-between">
+      <footer className="z-30 md:sticky md:bottom-4">
+        <div className="flex flex-col gap-4 rounded-[24px] bg-paper md:rounded-full p-2 pl-6 text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] md:flex-row md:items-center md:justify-between">
           <p className="font-mono text-[13px]">
             {providerProblem ? <span className="text-tomato">{providerProblem}</span> : <>Ghosts use a dummy identity and never pay, delete or leave your allowed sites.</>}
           </p>

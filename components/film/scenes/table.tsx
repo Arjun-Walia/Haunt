@@ -24,7 +24,7 @@ function Seat({ i }: { i: number }) {
         initial={false}
         animate={talks ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 16, scale: 0.9 }}
         transition={{ duration: 0.6, ease: EASE }}
-        className="absolute -top-[3vh] left-[58%] z-10 whitespace-nowrap rounded-[22px] rounded-bl-md bg-paper px-4 py-2 font-serif text-[clamp(15px,1.35vw,24px)] italic text-ink shadow-[0_16px_30px_-18px_rgba(0,0,0,0.5)]"
+        className="absolute -top-[3vh] left-[58%] z-10 whitespace-nowrap rounded-[22px] rounded-bl-md bg-paper px-4 py-2 font-serif text-[clamp(15px,1.35vw,24px)] italic text-ink shadow-[0_16px_30px_-18px_rgba(0,0,0,0.5)] max-md:-top-[10vh] max-md:left-[8%] max-md:w-[30vw] max-md:whitespace-normal max-md:px-3 max-md:text-[13px] max-md:leading-snug"
       >
         {g.line}
       </motion.p>
