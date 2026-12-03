@@ -69,7 +69,7 @@ export function DashboardHud({ user }: Props) {
       </div>
 
       <div className="flex items-center gap-1">
-        <nav aria-label="Dashboard" className="flex items-center gap-1">
+        <nav aria-label="Dashboard" className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => {
             const isActive = item.match(pathname);
             return (
@@ -90,7 +90,16 @@ export function DashboardHud({ user }: Props) {
             {isMenuOpen && (
               <motion.div role="menu" initial={{ opacity: 0, y: -6, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.35, ease: EASE }} className="polaroid absolute right-0 mt-2 w-64 origin-top-right !p-2">
                 <p className="px-3 pb-2 pt-1 font-mono text-[12px] opacity-60">{user.email}</p>
-                <Link role="menuitem" href="/dashboard/settings" onClick={() => setMenuOpen(false)} className="block rounded-md px-3 py-2 text-[15px] font-bold hover:bg-pink">
+                {/* Phones: the inline nav is hidden, so it lives here. */}
+                {NAV.map((item) => {
+                  const isActive = item.match(pathname);
+                  return (
+                    <Link key={item.href} role="menuitem" href={item.href} onClick={() => setMenuOpen(false)} aria-current={isActive ? "page" : undefined} className={`block rounded-md px-3 py-2 text-[15px] font-bold hover:bg-pink md:hidden ${isActive ? "bg-pink" : ""}`}>
+                      {item.label}
+                    </Link>
+                  );
+                })}
+                <Link role="menuitem" href="/dashboard/settings" onClick={() => setMenuOpen(false)} className="hidden rounded-md px-3 py-2 text-[15px] font-bold hover:bg-pink md:block">
                   settings &amp; keys
                 </Link>
                 <Link role="menuitem" href="/playground" target="_blank" rel="noopener noreferrer" className="block rounded-md px-3 py-2 text-[15px] font-bold hover:bg-pink">
