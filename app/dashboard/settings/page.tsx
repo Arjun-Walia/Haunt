@@ -9,7 +9,7 @@ export default async function SettingsPage() {
   const user = await requireUser("/dashboard/settings");
   return (
     <SettingsForm
-      initial={getSettingsView(user.id)}
+      initial={await getSettingsView(user.id)}
       account={{ name: user.name, email: user.email }}
       server={{ mockForced: env().MOCK, oauth: oauthProviders(), signups: env().HAUNT_SIGNUPS_ENABLED }}
     />

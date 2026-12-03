@@ -11,7 +11,7 @@ export const metadata = { title: "Friction report" };
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser(`/dashboard/runs/${id}/report`);
-  const run = getRun(user.id, id);
+  const run = await getRun(user.id, id);
   if (!run) notFound();
   if (!run.report) {
     return (
@@ -25,7 +25,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     );
   }
   const steps: Record<string, StepRecord[]> = {};
-  for (const e of eventsSince(id, 0)) {
+  for (const e of await eventsSince(id, 0)) {
     if (e.type === "step") steps[e.ghostId] = [...(steps[e.ghostId] ?? []), e.record];
   }
   return <ReportView run={{ ...run, report: run.report }} steps={steps} hasStamp={assetAvailability().reportStamp} />;

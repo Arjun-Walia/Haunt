@@ -17,8 +17,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const user = await requireUser();
   const requested = (await searchParams).range;
   const range: Range = RANGES.some((r) => r.id === requested) ? (requested as Range) : "30d";
-  const runs = listRuns(user.id, 500);
-  const settings = getSettingsView(user.id);
+  const [runs, settings] = await Promise.all([listRuns(user.id, 500), getSettingsView(user.id)]);
   const a = computeAnalytics(runs, range);
   const rangeLabel = RANGES.find((r) => r.id === range)?.label ?? "";
 

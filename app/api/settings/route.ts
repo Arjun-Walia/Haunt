@@ -4,11 +4,11 @@ import { getSettingsView, SettingsUpdateSchema, updateSettings } from "@/lib/set
 
 export const GET = handle(async () => {
   const user = await requireApiUser();
-  return ok(getSettingsView(user.id));
+  return ok(await getSettingsView(user.id));
 });
 
 export const PUT = handle(async (request: Request) => {
   const user = await requireApiUser();
   const update = SettingsUpdateSchema.parse(await readJson(request));
-  return ok(updateSettings(user.id, update));
+  return ok(await updateSettings(user.id, update));
 });

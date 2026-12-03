@@ -100,7 +100,7 @@ flowchart LR
     D --> V[Validate<br/>Zod schema, allowed<br/>actions for this ghost]
     V --> G[Guard<br/>allowlisted origin, no pay/delete,<br/>no card or ID numbers]
     G --> A[Act<br/>Playwright click / type /<br/>tab / scroll / back]
-    A --> L[Log<br/>screenshot, step, issues<br/>→ SQLite + live stream]
+    A --> L[Log<br/>screenshot, step, issues<br/>→ Postgres + live stream]
     L --> O
 ```
 
@@ -133,8 +133,8 @@ flowchart TB
         Bus[Event bus]
     end
 
-    subgraph Local["Local machine"]
-        DB[(SQLite via node:sqlite<br/>users, sessions, settings,<br/>runs, events, interviews)]
+    subgraph Local["Storage"]
+        DB[(Postgres, e.g. Supabase<br/>users, sessions, settings,<br/>runs, events, interviews)]
         Shots[(Screenshots<br/>data/runs/:id)]
         Chrome[Chromium<br/>one context per ghost]
     end
@@ -160,13 +160,13 @@ flowchart TB
 
 1. `POST /api/runs` validates the body with Zod, checks the target origin is allowed for this user and that the chosen provider has a key, stores the run and returns its id immediately.
 2. The orchestrator launches one Chromium, gives each ghost its own isolated browser context (desktop or phone viewport, optional slow-3G throttling), and runs the ghosts in parallel.
-3. Every step emits events (`thinking`, `step`, `issue`, `ghost_status`, `run_status`, `log`). Each event is written to SQLite with a sequence number and published on an in-process bus.
+3. Every step emits events (`thinking`, `step`, `issue`, `ghost_status`, `run_status`, `log`). Each event is written to Postgres with a sequence number and published on an in-process bus.
 4. The monitor opens an `EventSource` on `/api/runs/:id/stream`. The stream replays everything after `Last-Event-ID`, then forwards live events, so a reload or a dropped connection never loses a step.
 5. When all ghosts end, the reporter writes the report and the stream closes with `run_status: done`.
 
 **Model calls.** All ghosts on the same provider account share one rate-limited queue (requests per minute is configurable) with exponential backoff on 429 and 5xx that honours `Retry-After`. Replies are validated against the schema; an invalid reply gets one self-correcting retry. In development, responses are cached by model, prompt and screenshot.
 
-**Data.** Everything stays on the machine running Haunt: SQLite at `data/haunt.db`, screenshots in `data/runs/<id>/`. Screenshots are served only through an authenticated route that checks the run belongs to you. Per-user settings are one AES-256-GCM encrypted blob; API keys are shown back only as `••••last4`.
+**Data.** Accounts, settings, runs, events and interviews live in Postgres at `DATABASE_URL` (Supabase in production), so every server instance shares them. Screenshots stay on disk in `data/runs/<id>/`. Screenshots are served only through an authenticated route that checks the run belongs to you. Per-user settings are one AES-256-GCM encrypted blob; API keys are shown back only as `••••last4`.
 
 ## AI models
 
@@ -214,7 +214,7 @@ The landing page is a scroll-driven film modelled on the scroll engine of [human
 | Browser automation | Playwright 1.65 (Chromium) |
 | AI | Google Gemini API (`@google/genai` 3.7), DeepSeek API, OpenAI-compatible APIs |
 | Auth | Better Auth 1.7 (email + password, GitHub and Google OAuth) |
-| Data | SQLite through Node 24's built-in `node:sqlite` |
+| Data | PostgreSQL through `pg` (Supabase in production) |
 | Validation | Zod 4 |
 | Live updates | Server-Sent Events |
 | Images | sharp (icon pipeline, asset import), potrace (wordmark tracing) |
@@ -246,12 +246,12 @@ public/                    icons, social card, brand files, illustrations
 
 ## Getting started
 
-Requirements: Node 24+, npm, Windows, macOS or Linux.
+Requirements: Node 24+, npm, a Postgres database (a free [Supabase](https://supabase.com) project works), Windows, macOS or Linux.
 
 ```bash
 git clone https://github.com/Arjun-Walia/Haunt.git
 cd Haunt
-cp .env.example .env.local     # then fill in BETTER_AUTH_SECRET and HAUNT_ENCRYPTION_KEY
+cp .env.example .env.local     # then fill in DATABASE_URL, BETTER_AUTH_SECRET and HAUNT_ENCRYPTION_KEY
 npm run setup                  # install deps, download Chromium, create the database
 npm run dev                    # http://localhost:3000
 ```
@@ -266,6 +266,7 @@ All variables are in `.env.example`. Users can override provider, keys, models, 
 
 | Variable | Purpose |
 |---|---|
+| `DATABASE_URL` | Postgres connection string. On Supabase use **Connect → Transaction pooler** (port 6543) and URL-encode special characters in the password |
 | `BETTER_AUTH_URL` | Public URL of the app (auth callbacks) |
 | `BETTER_AUTH_SECRET`, `HAUNT_ENCRYPTION_KEY` | Session signing and settings encryption (32+ random characters each) |
 | `HAUNT_SIGNUPS_ENABLED` | Allow new email sign-ups |
@@ -277,7 +278,7 @@ All variables are in `.env.example`. Users can override provider, keys, models, 
 | `HAUNT_RPM` | Shared requests per minute across all ghosts |
 | `MOCK=1` | Force the mock brain for everyone |
 | `HAUNT_ALLOWED_ORIGINS` | Extra sites ghosts may visit (the app's own origin is always allowed) |
-| `HAUNT_DATA_DIR`, `HAUNT_HEADFUL`, `HAUNT_CACHE` | Data folder, visible Chromium window, dev response cache |
+| `HAUNT_DATA_DIR`, `HAUNT_HEADFUL`, `HAUNT_CACHE` | Folder for screenshots and the dev cache, visible Chromium window, dev response cache |
 
 ## Commands
 
@@ -285,7 +286,7 @@ All variables are in `.env.example`. Users can override provider, keys, models, 
 |---|---|
 | `npm run dev` / `build` / `start` | Next.js app |
 | `npm run ghost -- --url <url> --goal "<goal>" [--persona keyboard-only] [--steps 12] [--mock] [--headful]` | Run ghosts from the terminal, no dashboard |
-| `npm run db:migrate` | Create or update the schema (also runs on server start) |
+| `npm run db:migrate` | Create or update the Postgres schema at `DATABASE_URL` (also runs on server start) |
 | `npm run assets:import` | Convert images in `brand/incoming/` into the illustration slots (see [ASSETS.md](ASSETS.md)) |
 | `npm run brand:assets` | Rebuild favicon, app icons and the social card |
 | `npm test` | Unit tests (Vitest): redirect guard, ghost safety fences, key encryption, analytics, formatting |

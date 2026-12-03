@@ -8,9 +8,9 @@ const globalForMigrate = globalThis as unknown as { __hauntMigrated?: Promise<vo
 async function run(): Promise<void> {
   const { runMigrations, toBeCreated, toBeAdded } = await getMigrations(authOptions());
   if (toBeCreated.length || toBeAdded.length) await runMigrations();
-  migrateAppTables();
+  await migrateAppTables();
   const { markInterruptedRuns } = await import("./runs/store");
-  markInterruptedRuns();
+  await markInterruptedRuns();
 }
 
 /** Brings the auth + app schema up to date. Safe to call many times; runs once per process. */

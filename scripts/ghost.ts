@@ -39,8 +39,8 @@ async function main(): Promise<void> {
   const { PRESET_PERSONAS } = await import("../lib/agent/personas");
   const { normalizeOrigin } = await import("../lib/agent/safety");
 
-  migrateAppTables();
-  const base = getEffectiveSettings("__cli__");
+  await migrateAppTables();
+  const base = await getEffectiveSettings("__cli__");
   const origin = normalizeOrigin(values.url);
   if (!origin) throw new Error(`Not an http(s) URL: ${values.url}`);
   const settings = { ...base, headful: values.headful || base.headful, allowedOrigins: [...new Set([...base.allowedOrigins, origin])] };
@@ -102,6 +102,7 @@ async function main(): Promise<void> {
     console.log(`\n  screenshots: ${outDir}\n`);
   } finally {
     await browser.close();
+    await (await import("../lib/db")).pool().end();
   }
 }
 

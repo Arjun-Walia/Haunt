@@ -10,7 +10,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const user = await getUser();
   if (!user) return fail(401, "Sign in first.");
   const { id, name } = await params;
-  if (!SHOT_NAME.test(name) || !getRun(user.id, id)) return fail(404, "Not found.");
+  if (!SHOT_NAME.test(name) || !(await getRun(user.id, id))) return fail(404, "Not found.");
   try {
     const data = await fs.readFile(path.join(runDir(id), name));
     return new Response(new Uint8Array(data), {
