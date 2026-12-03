@@ -12,7 +12,9 @@ export interface SessionUser {
 
 /** Current user or null. The Data Access Layer entry point for every server read. */
 export async function getUser(): Promise<SessionUser | null> {
-  const session = await auth().api.getSession({ headers: await headers() });
+  // headers() first: it marks the page dynamic before auth() needs the database.
+  const requestHeaders = await headers();
+  const session = await auth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const { id, name, email, image } = session.user;
   return { id, name, email, image: image ?? null };
