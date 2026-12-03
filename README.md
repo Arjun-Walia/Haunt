@@ -312,8 +312,10 @@ Working today: accounts, encrypted settings, the ghost engine with four provider
 Not yet:
 
 - End-to-end tests of a full ghost run in CI (unit tests cover the safety and data logic today).
-- A live run on the Gemini API (the integration is built; the runs so far used DeepSeek and the mock brain).
-- Run-to-run comparison, scheduled runs and a CI check that fails a build when friction rises.
+- Ghost runs on the hosted demo: Chromium can't run on Vercel's serverless functions ([#4](https://github.com/Arjun-Walia/Haunt/issues/4)).
+- A live run on the Gemini API (the integration is built; the runs so far used DeepSeek and the mock brain) ([#5](https://github.com/Arjun-Walia/Haunt/issues/5)).
+- Run-to-run comparison ([#6](https://github.com/Arjun-Walia/Haunt/issues/6)).
+- Scheduled runs and a CI check that fails a build when friction rises ([#7](https://github.com/Arjun-Walia/Haunt/issues/7)).
 
 ## Contributing and license
 
