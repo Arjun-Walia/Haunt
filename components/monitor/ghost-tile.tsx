@@ -23,17 +23,17 @@ function Typewriter({ text }: { text: string }) {
   );
 }
 
-export function FrustrationMeter({ value, color }: { value: number; color: string }) {
-  const tone = value >= 75 ? "#ff4d4d" : value >= 45 ? "#f75713" : color;
+export function FrustrationMeter({ value }: { value: number }) {
+  const tone = value >= 75 ? "#e83729" : value >= 45 ? "#fc4109" : "#201e1f";
   return (
     <div className="flex items-center gap-3" aria-label={`Frustration ${value} of 100`}>
-      <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-night ring-1 ring-line">
+      <div className="relative h-[6px] flex-1 overflow-hidden rounded-full bg-ink/15">
         <motion.div className="absolute inset-y-0 left-0 rounded-full" style={{ background: tone }} animate={{ width: `${value}%` }} transition={{ type: "spring", stiffness: 120, damping: 18 }} />
         {[25, 50, 75].map((t) => (
-          <span key={t} className="absolute inset-y-0 w-px bg-line" style={{ left: `${t}%` }} />
+          <span key={t} className="absolute inset-y-0 w-px bg-ink/20" style={{ left: `${t}%` }} />
         ))}
       </div>
-      <motion.span key={value} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="w-9 text-right font-display text-xl font-black tabular-nums" style={{ color: tone }}>
+      <motion.span key={value} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className="w-12 text-right font-display text-[28px] font-extrabold tabular-nums leading-none" style={{ color: tone }}>
         {value}
       </motion.span>
     </div>
@@ -42,82 +42,77 @@ export function FrustrationMeter({ value, color }: { value: number; color: strin
 
 type Props = { runId: string; persona: Persona; ghost: GhostView; index: number };
 
-/** One ghost's live window: latest screenshot, thought bubble, last action, frustration. */
+/** One ghost's live room: its wall colour, the latest screenshot framed like a picture, thought, action, frustration. */
 export function GhostTile({ runId, persona, ghost, index }: Props) {
   const last = ghost.steps.at(-1);
   const isDone = !["waiting", "starting", "walking"].includes(ghost.phase);
+  const tilt = index % 2 ? 0.6 : -0.6;
   return (
     <motion.article
-      initial={{ opacity: 0, y: 40, rotate: index % 2 ? 1.5 : -1.5 }}
+      initial={{ opacity: 0, y: 50, rotate: tilt * 3 }}
       animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ delay: index * 0.12, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-      className="panel flex flex-col overflow-hidden"
+      transition={{ delay: index * 0.12, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+      className="relative flex flex-col overflow-hidden rounded-[6px] text-ink"
+      style={{ background: persona.color }}
     >
-      <div className="flex items-center justify-between gap-3 px-4 pt-4">
-        <div className="flex items-center gap-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full font-display text-sm font-black text-ink" style={{ background: persona.color }}>
-            {persona.name.slice(0, 1)}
-          </span>
-          <div>
-            <p className="font-display text-lg font-black leading-none">{persona.name}</p>
-            <p className="font-mono text-[11px] text-mist">{persona.archetype.toLowerCase()}</p>
-          </div>
+      <div className="flex items-center justify-between gap-3 px-5 pt-5">
+        <div>
+          <p className="text-[26px] font-extrabold leading-none tracking-tight">{persona.name}</p>
+          <p className="mt-1 font-mono text-[12px] opacity-70">{persona.archetype.toLowerCase()}</p>
         </div>
-        <span className={`flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] ${isDone ? (ghost.phase === "completed" ? "bg-moss/15 text-moss" : "bg-alarm/15 text-alarm") : "bg-ember/15 text-ember"}`}>
+        <span className="pill pill-ink !h-9 font-mono !text-[12px] !font-normal">
           {!isDone && <i className="live-dot" aria-hidden />}
           {STATUS_LABEL[ghost.phase] ?? ghost.phase}
           {last && <span className="opacity-60">· {last.step}</span>}
         </span>
       </div>
 
-      <div className="relative mx-4 mt-4 overflow-hidden rounded-xl bg-night ring-1 ring-line">
-        <div className="flex items-center gap-1.5 border-b border-line bg-haze/60 px-3 py-2">
-          <i className="h-2 w-2 rounded-full bg-alarm/70" />
-          <i className="h-2 w-2 rounded-full bg-lamp/70" />
-          <i className="h-2 w-2 rounded-full bg-moss/70" />
-          <span className="ml-2 truncate font-mono text-[10px] text-mist">{ghost.url ? shortUrl(ghost.url) : "about:blank"}</span>
+      <div className="relative mx-5 mt-5 bg-paper p-2 shadow-[0_18px_30px_-16px_rgba(0,0,0,0.45)]">
+        <div className="flex items-center gap-1.5 px-1 pb-2">
+          <i className="h-2 w-2 rounded-full bg-tomato" />
+          <i className="h-2 w-2 rounded-full bg-lemon" />
+          <i className="h-2 w-2 rounded-full bg-mint" />
+          <span className="ml-2 truncate font-mono text-[11px] opacity-60">{ghost.url ? shortUrl(ghost.url) : "about:blank"}</span>
         </div>
-        <div className="relative aspect-[16/10]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-ink">
           <AnimatePresence initial={false}>
             {ghost.shot ? (
               <motion.img
                 key={ghost.shot}
                 src={`/api/runs/${runId}/shots/${ghost.shot}`}
                 alt={`${persona.name}'s view at step ${last?.step ?? 1}`}
-                initial={{ opacity: 0, scale: 1.03 }}
+                initial={{ opacity: 0, scale: 1.04 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.45 }}
+                transition={{ duration: 0.5 }}
                 className="absolute inset-0 h-full w-full object-cover object-top"
               />
             ) : (
-              <div className="absolute inset-0 grid place-items-center font-mono text-xs text-mist">{ghost.phase === "starting" ? "opening the door…" : "waiting at the threshold"}</div>
+              <div className="absolute inset-0 grid place-items-center font-mono text-[12px] text-paper/60">{ghost.phase === "starting" ? "opening the door…" : "waiting at the threshold"}</div>
             )}
           </AnimatePresence>
-          {ghost.isThinking && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute inset-0 bg-[linear-gradient(110deg,transparent_30%,rgba(236,235,230,0.12)_50%,transparent_70%)] bg-[length:250%_100%] [animation:shimmer_1.4s_linear_infinite]" />
-          )}
+          {ghost.isThinking && <div className="absolute inset-0 bg-[linear-gradient(110deg,transparent_30%,rgba(244,239,232,0.18)_50%,transparent_70%)] bg-[length:250%_100%] [animation:shimmer_1.4s_linear_infinite]" />}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-4 p-4">
-        <p className="min-h-[3.5rem] font-serif text-lg italic leading-snug text-cream/90">
-          {ghost.message && isDone ? ghost.message : last ? <Typewriter key={last.step} text={`“${last.thought}”`} /> : <span className="text-mist">…</span>}
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        <p className="min-h-[3.4rem] font-serif text-[22px] italic leading-snug">
+          {ghost.message && isDone ? ghost.message : last ? <Typewriter key={last.step} text={`“${last.thought}”`} /> : <span className="opacity-50">…</span>}
         </p>
         {last && (
-          <p className="font-mono text-xs text-mist">
-            <span className="text-cream">{last.action}</span>
-            {last.target && <> → <span className="text-cream">{last.target}</span></>}
-            <span className={`ml-2 ${last.ok ? "text-moss" : "text-alarm"}`}>{last.ok ? "ok" : "failed"}</span>
+          <p className="font-mono text-[12px]">
+            &gt; {last.action}
+            {last.target && <> → {last.target}</>}
+            <span className={`ml-2 ${last.ok ? "" : "text-tomato"}`}>{last.ok ? "ok" : "failed"}</span>
           </p>
         )}
         <div className="mt-auto">
-          <p className="label mb-2">frustration</p>
-          <FrustrationMeter value={ghost.frustration} color={persona.color} />
+          <p className="mb-2 font-mono text-[12px] opacity-70">frustration</p>
+          <FrustrationMeter value={ghost.frustration} />
         </div>
         {ghost.issues.length > 0 && (
-          <p className="font-mono text-[11px] text-ember">
-            {ghost.issues.length} problem{ghost.issues.length > 1 ? "s" : ""} noted · latest: {ghost.issues.at(-1)?.title}
+          <p className="rounded-[4px] bg-ink px-3 py-2 font-mono text-[12px] text-paper">
+            ! {ghost.issues.length} problem{ghost.issues.length > 1 ? "s" : ""} · {ghost.issues.at(-1)?.title}
           </p>
         )}
       </div>

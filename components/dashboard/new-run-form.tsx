@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, useTransition, type FormEvent } from "react";
 import { AssetSlot } from "@/components/ui/asset-slot";
+import { Statement } from "@/components/ui/statement";
 import type { Persona } from "@/lib/agent/types";
 import type { AssetAvailability, AssetKey } from "@/lib/assets";
 import { api } from "@/lib/client-api";
@@ -33,35 +34,36 @@ function originOf(url: string): string | null {
   }
 }
 
-function PersonaCard({ persona, isOn, onToggle, isAvailable }: { persona: Persona; isOn: boolean; onToggle: () => void; isAvailable: boolean }) {
+function PersonaCard({ persona, isOn, onToggle, isAvailable, index }: { persona: Persona; isOn: boolean; onToggle: () => void; isAvailable: boolean; index: number }) {
   const portrait = PORTRAIT[persona.id];
+  const tilt = index % 3 === 0 ? -2 : index % 3 === 1 ? 1.5 : -1;
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={isOn}
       onClick={onToggle}
-      className={`group relative overflow-hidden rounded-[1.4rem] border p-4 text-left transition-all duration-500 [transition-timing-function:var(--ease-out-expo)] ${
-        isOn ? "-translate-y-1 border-transparent bg-cream text-ink shadow-[0_24px_50px_-24px_rgba(247,87,19,0.6)]" : "border-line bg-dusk/70 hover:-translate-y-0.5 hover:border-mist/50"
-      }`}
+      className={`polaroid relative block w-full text-left ${isOn ? "" : "opacity-55 saturate-50"}`}
+      style={{ transform: `rotate(${tilt}deg)` }}
     >
-      <div className="relative mb-4 overflow-hidden rounded-2xl" style={{ background: isOn ? persona.color : "rgba(255,255,255,0.03)" }}>
-        {portrait ? <AssetSlot asset={portrait} isAvailable={isAvailable} sizes="18rem" className="!rounded-2xl" /> : null}
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className={`font-mono text-[11px] uppercase tracking-[0.14em] ${isOn ? "text-ink/60" : "text-mist"}`}>{persona.archetype}</p>
-          <p className="font-display text-3xl font-black tracking-tight">{persona.name}</p>
-        </div>
-        <span className={`mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 transition ${isOn ? "border-ember bg-ember text-cream" : "border-mist/40"}`} aria-hidden>
+      <span className="block overflow-hidden rounded-[4px] p-4 text-ink" style={{ background: persona.color }}>
+        {portrait ? <AssetSlot asset={portrait} isAvailable={isAvailable} sizes="18rem" /> : null}
+      </span>
+      <span className="mt-3 flex items-start justify-between gap-3">
+        <span>
+          <span className="polaroid-num block">{index + 1}</span>
+          <span className="mt-1 block text-[22px] font-extrabold leading-none tracking-tight">{persona.name}</span>
+          <span className="mt-1 block font-mono text-[12px] opacity-60">{persona.archetype.toLowerCase()}</span>
+        </span>
+        <span className={`mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 text-[13px] font-bold ${isOn ? "border-accent bg-accent text-paper" : "border-ink/30"}`} aria-hidden>
           {isOn ? "✓" : ""}
         </span>
-      </div>
-      <p className={`mt-2 font-serif text-lg italic leading-snug ${isOn ? "text-ink/80" : "text-mist"}`}>{persona.tagline}</p>
-      <div className="mt-4 flex items-center gap-2 font-mono text-[11px]">
-        <span className={`rounded-full px-2 py-0.5 ${isOn ? "bg-ink/10" : "bg-haze"}`}>{persona.inputMode === "keyboard" ? "keyboard only" : "mouse + keys"}</span>
-        <span className={`rounded-full px-2 py-0.5 ${isOn ? "bg-ink/10" : "bg-haze"}`}>temper {persona.temper}</span>
-      </div>
+      </span>
+      <span className="mt-2 block font-serif text-[19px] italic leading-snug opacity-80">{persona.tagline}</span>
+      <span className="mt-3 flex gap-2 font-mono text-[11px]">
+        <span className="rounded-full bg-ink/10 px-2 py-0.5">{persona.inputMode === "keyboard" ? "keyboard only" : "mouse + keys"}</span>
+        <span className="rounded-full bg-ink/10 px-2 py-0.5">temper {persona.temper}</span>
+      </span>
     </button>
   );
 }
@@ -149,16 +151,16 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
   return (
     <form onSubmit={handleSubmit} className="space-y-14">
       <header>
-        <p className="log-stamp">[new-run.md] brain: {providerLabel}</p>
-        <h1 className="mt-4 font-display text-[clamp(3rem,2rem+4vw,6rem)] font-black leading-[0.9] tracking-[-0.045em] [font-variation-settings:'wdth'_115]">
-          Where should they <span className="font-serif font-normal italic tracking-normal text-ember">wander</span>?
-        </h1>
+        <p className="md-h mb-4 text-[15px]" data-md="##">
+          brain: {providerLabel}
+        </p>
+        <Statement text="Where should they wander?" serifWords={["wander?"]} />
       </header>
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div>
           <label htmlFor="url" className="label">01 · the door (URL)</label>
-          <input id="url" type="url" required className="field h-14 font-mono text-base" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://localhost:3000/playground" />
+          <input id="url" type="url" required className="field h-14 font-mono text-[16px]" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://localhost:3000/playground" />
           {!isOriginAllowed && (
             <p className="mt-2 text-sm text-ember">
               {origin} isn&apos;t on your allowed sites yet. <Link href="/dashboard/settings#sites" className="underline">Add it in settings</Link> first; ghosts only visit sites you own.
@@ -167,10 +169,10 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
         </div>
         <div>
           <label htmlFor="goal" className="label">02 · the errand (goal)</label>
-          <input id="goal" required minLength={8} maxLength={400} className="field h-14 text-base" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Sign up for a free account" />
+          <input id="goal" required minLength={8} maxLength={400} className="field h-14 text-[16px]" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="Sign up for a free account" />
           <div className="mt-2 flex flex-wrap gap-2">
             {GOAL_IDEAS.map((g) => (
-              <button key={g} type="button" onClick={() => setGoal(g)} className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-mist transition hover:border-ember hover:text-cream">
+              <button key={g} type="button" onClick={() => setGoal(g)} className="rounded-full border border-paper/20 px-3 py-1 font-mono text-[12px] opacity-70 transition hover:border-pink hover:opacity-100">
                 {g}
               </button>
             ))}
@@ -182,14 +184,14 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
         <div className="mb-5 flex items-end justify-between">
           <p className="label mb-0">03 · the ghosts ({ghostTotal} of 4)</p>
           {customs.length < 2 && ghostTotal < 4 && (
-            <button type="button" onClick={() => setCustoms((c) => [...c, { name: "", temperament: "", inputMode: "pointer", temper: 50 }])} className="pill pill-ghost h-9 text-xs">
+            <button type="button" onClick={() => setCustoms((c) => [...c, { name: "", temperament: "", inputMode: "pointer", temper: 50 }])} className="pill pill-ghost">
               + build a custom ghost
             </button>
           )}
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          {personas.map((p) => (
-            <PersonaCard key={p.id} persona={p} isOn={picked.includes(p.id)} onToggle={() => togglePersona(p.id)} isAvailable={assets[PORTRAIT[p.id]] ?? false} />
+        <div className="grid gap-8 md:grid-cols-3">
+          {personas.map((p, i) => (
+            <PersonaCard key={p.id} index={i} persona={p} isOn={picked.includes(p.id)} onToggle={() => togglePersona(p.id)} isAvailable={assets[PORTRAIT[p.id]] ?? false} />
           ))}
         </div>
         <div className="mt-5 space-y-4">
@@ -225,7 +227,7 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
                   <span className="label">device</span>
                   <div className="flex gap-2">
                     {(["desktop", "mobile"] as const).map((v) => (
-                      <button key={v} type="button" onClick={() => setViewport(v)} className={`pill h-9 ${viewport === v ? "pill-cream" : "pill-ghost"}`}>{v}</button>
+                      <button key={v} type="button" onClick={() => setViewport(v)} className={`pill ${viewport === v ? "pill-pink" : "pill-ghost"}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -233,7 +235,7 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
                   <span className="label">network</span>
                   <div className="flex gap-2">
                     {(["fast", "slow-3g"] as const).map((v) => (
-                      <button key={v} type="button" onClick={() => setNetwork(v)} className={`pill h-9 ${network === v ? "pill-cream" : "pill-ghost"}`}>{v}</button>
+                      <button key={v} type="button" onClick={() => setNetwork(v)} className={`pill ${network === v ? "pill-pink" : "pill-ghost"}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -244,13 +246,13 @@ export function NewRunForm({ personas, assets, defaults, allowedOrigins, provide
       </section>
 
       <footer className="sticky bottom-4 z-30">
-        <div className="panel flex flex-col gap-4 p-4 backdrop-blur-md md:flex-row md:items-center md:justify-between">
-          <p className="px-2 text-sm text-mist">
-            {providerProblem ? <span className="text-ember">{providerProblem}</span> : <>Ghosts use a dummy identity and never pay, delete or leave your allowed sites.</>}
+        <div className="flex flex-col gap-4 rounded-full bg-paper p-2 pl-6 text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] md:flex-row md:items-center md:justify-between">
+          <p className="font-mono text-[13px]">
+            {providerProblem ? <span className="text-tomato">{providerProblem}</span> : <>Ghosts use a dummy identity and never pay, delete or leave your allowed sites.</>}
           </p>
           {error && <p role="alert" className="px-2 text-sm text-alarm">{error}</p>}
-          <button type="submit" disabled={isPending || ghostTotal === 0 || !isOriginAllowed} className="pill pill-ember h-14 shrink-0 px-8 text-lg disabled:cursor-not-allowed disabled:opacity-50">
-            {isPending ? "Opening the door…" : `Release ${ghostTotal} ghost${ghostTotal === 1 ? "" : "s"}`}
+          <button type="submit" disabled={isPending || ghostTotal === 0 || !isOriginAllowed} className="pill pill-pink shrink-0 disabled:cursor-not-allowed disabled:opacity-50">
+            {isPending ? "opening the door…" : `release ${ghostTotal} ghost${ghostTotal === 1 ? "" : "s"}`} <i className="dot" aria-hidden />
           </button>
         </div>
       </footer>

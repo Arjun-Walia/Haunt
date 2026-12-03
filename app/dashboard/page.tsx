@@ -1,110 +1,109 @@
 import Link from "next/link";
-import { AssetSlot } from "@/components/ui/asset-slot";
+import { DropOffChart, FrictionChart, PersonaBars, RecurringIssues, SeverityStack, TargetsList } from "@/components/analytics/charts";
+import { StatTile } from "@/components/analytics/stat-tile";
 import { RunsTable } from "@/components/dashboard/runs-table";
-import { Reveal } from "@/components/ui/reveal";
+import { AssetSlot } from "@/components/ui/asset-slot";
 import { assetAvailability } from "@/lib/assets-server";
-import { frictionTone } from "@/lib/format";
+import { computeAnalytics, RANGES, type Range } from "@/lib/runs/analytics";
 import { listRuns } from "@/lib/runs/store";
 import { requireUser } from "@/lib/session";
 import { getSettingsView } from "@/lib/settings";
 
-export const metadata = { title: "Runs" };
+export const metadata = { title: "Overview" };
 
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 5 || h >= 22) return "After hours.";
-  if (h < 12) return "Morning, haunter.";
-  if (h < 18) return "Afternoon shift.";
-  return "Lights low.";
-}
+const LOG_ROWS = 8;
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser();
-  const runs = listRuns(user.id);
+  const requested = (await searchParams).range;
+  const range: Range = RANGES.some((r) => r.id === requested) ? (requested as Range) : "30d";
+  const runs = listRuns(user.id, 500);
   const settings = getSettingsView(user.id);
-  const assets = assetAvailability();
-
-  const finished = runs.filter((r) => r.report);
-  const avgFriction = finished.length ? Math.round(finished.reduce((a, r) => a + (r.report?.frictionScore ?? 0), 0) / finished.length) : null;
-  const issueCount = finished.reduce((a, r) => a + (r.report?.issues.length ?? 0), 0);
-  const ghostCount = runs.reduce((a, r) => a + r.ghosts.length, 0);
-
-  const stats = [
-    { label: "runs", value: String(runs.length) },
-    { label: "ghosts released", value: String(ghostCount) },
-    { label: "problems found", value: String(issueCount) },
-    { label: "avg friction", value: avgFriction === null ? "—" : `${avgFriction}`, tone: avgFriction === null ? "" : frictionTone(avgFriction) },
-  ];
+  const a = computeAnalytics(runs, range);
+  const rangeLabel = RANGES.find((r) => r.id === range)?.label ?? "";
 
   return (
-    <div className="space-y-14">
-      <section className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-end">
-        <Reveal>
-          <p className="log-stamp">[{new Date().toISOString().slice(0, 10)}] {user.name || user.email} signed in</p>
-          <h1 className="mt-4 font-display text-[clamp(3.2rem,2rem+5vw,7rem)] font-black leading-[0.88] tracking-[-0.045em] [font-variation-settings:'wdth'_115]">
-            {greeting()}
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="md-h text-[clamp(22px,2vw,32px)]" data-md="##">
+            overview
           </h1>
-          <p className="mt-5 max-w-xl font-serif text-2xl italic leading-snug text-mist">
-            Every run is a little séance. Point the ghosts at a page, give them a goal, and watch where they hesitate.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/dashboard/new" className="pill pill-ember h-12 px-6 text-base">
-              Release the ghosts <span aria-hidden>→</span>
-            </Link>
-            <Link href="/dashboard/new?demo=1" className="pill pill-ghost h-12 px-6 text-base">
-              Try the planted-bug demo
-            </Link>
-          </div>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <dl className="grid grid-cols-2 gap-3">
-            {stats.map((s) => (
-              <div key={s.label} className="panel px-5 py-4">
-                <dt className="label mb-1">{s.label}</dt>
-                <dd className={`font-display text-4xl font-black tracking-tight ${s.tone ?? ""}`}>{s.value}</dd>
-              </div>
+          <nav aria-label="Time range" className="flex gap-1">
+            {RANGES.map((r) => (
+              <Link key={r.id} href={`/dashboard?range=${r.id}`} aria-current={r.id === range ? "true" : undefined} className={`pill !h-9 ${r.id === range ? "pill-paper" : "pill-ghost"}`}>
+                {r.label}
+              </Link>
             ))}
-          </dl>
-        </Reveal>
-      </section>
+          </nav>
+        </div>
+        <div className="flex gap-1">
+          <Link href="/dashboard/new?demo=1" className="pill pill-ghost !h-9">demo run</Link>
+          <Link href="/dashboard/new" className="pill pill-pink !h-9">
+            new run <i className="dot" aria-hidden />
+          </Link>
+        </div>
+      </header>
 
       {!settings.providerReady && (
-        <Reveal>
-          <div className="panel flex flex-col gap-4 border-ember/50 p-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="label text-ember">the ghosts have no brain yet</p>
-              <p className="text-lg">{settings.providerProblem}</p>
-            </div>
-            <Link href="/dashboard/settings" className="pill pill-cream shrink-0">
-              Open settings
-            </Link>
-          </div>
-        </Reveal>
+        <p className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] bg-tomato px-4 py-2.5 font-mono text-[13px] text-paper">
+          <span>! {settings.providerProblem}</span>
+          <Link href="/dashboard/settings" className="underline underline-offset-4">settings →</Link>
+        </p>
       )}
 
-      <section>
-        <div className="mb-5 flex items-end justify-between">
-          <h2 className="font-display text-3xl font-black tracking-tight">Run log</h2>
-          <p className="log-stamp">{runs.length} entries</p>
-        </div>
-        {runs.length ? (
-          <RunsTable runs={runs.map(({ report, ...r }) => ({ ...r, frictionScore: report?.frictionScore ?? null, issues: report?.issues.length ?? null }))} />
-        ) : (
-          <div className="panel grid items-center gap-8 p-8 md:grid-cols-[minmax(0,22rem)_1fr]">
-            <AssetSlot asset="emptyRuns" isAvailable={assets.emptyRuns} sizes="22rem" />
-            <div>
-              <p className="log-stamp">[--:--:--] nothing logged yet</p>
-              <p className="mt-3 font-serif text-3xl italic">The house is empty. For now.</p>
-              <p className="mt-3 max-w-md text-mist">
-                Start with the built-in Lantern Post demo: it has three bugs planted on purpose, so you can watch the ghosts find them.
-              </p>
-              <Link href="/dashboard/new?demo=1" className="pill pill-cream mt-6">
-                Load the demo run
+      {runs.length === 0 ? (
+        <EmptyState isAvailable={assetAvailability().emptyRuns} />
+      ) : (
+        <>
+          <section aria-label="Key numbers" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {a.kpis.map((k, i) => (
+              <StatTile key={k.label} kpi={k} index={i} rangeLabel={rangeLabel} />
+            ))}
+          </section>
+
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <FrictionChart points={a.friction} />
+            <PersonaBars personas={a.personas} />
+            <SeverityStack columns={a.severity} />
+            <DropOffChart bins={a.dropOff} />
+            <TargetsList targets={a.targets} />
+            <RecurringIssues issues={a.recurring} />
+            <section className="flex flex-col justify-between rounded-[6px] bg-cobalt p-5">
+              <p className="font-mono text-[12px] opacity-70">runs in range</p>
+              <p className="font-display text-[clamp(56px,6vw,104px)] font-extrabold leading-none tracking-[-0.04em]">{a.totalRuns}</p>
+              <Link href="/dashboard/new" className="pill pill-paper w-fit">
+                send more ghosts <i className="dot" aria-hidden />
               </Link>
+            </section>
+          </section>
+
+          <section>
+            <div className="mb-3 flex items-end justify-between">
+              <h2 className="text-[17px] font-bold">Recent runs</h2>
+              <p className="log-stamp">
+                latest {Math.min(LOG_ROWS, runs.length)} of {runs.length}
+              </p>
             </div>
-          </div>
-        )}
-      </section>
+            <RunsTable runs={runs.slice(0, LOG_ROWS).map(({ report, ...r }) => ({ ...r, frictionScore: report?.frictionScore ?? null, issues: report?.issues.length ?? null }))} />
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
+
+function EmptyState({ isAvailable }: { isAvailable: boolean }) {
+  return (
+    <div className="grid items-center gap-10 rounded-[6px] bg-cobalt p-8 md:grid-cols-[minmax(0,22rem)_1fr]">
+      <AssetSlot asset="emptyRuns" isAvailable={isAvailable} sizes="22rem" />
+      <div>
+        <p className="font-serif text-[clamp(30px,3vw,56px)] italic leading-tight">No data yet.</p>
+        <p className="mt-2 font-mono text-[13px] opacity-75">Charts fill in after your first run. The demo has 3 planted bugs.</p>
+        <Link href="/dashboard/new?demo=1" className="pill pill-pink mt-6">
+          run the demo <i className="dot" aria-hidden />
+        </Link>
+      </div>
     </div>
   );
 }

@@ -25,7 +25,7 @@ export function SecretField({ label, hint, secret, onChange, onClear }: Props) {
     <div>
       <label htmlFor={id} className="label flex justify-between">
         <span>{label}</span>
-        <span className={secret.source === "none" ? "text-ember" : "text-moss"}>{SOURCE[secret.source]}</span>
+        <span className={secret.source === "none" ? "text-accent" : "text-mint"}>{SOURCE[secret.source]}</span>
       </label>
       <div className="relative">
         <input
@@ -41,14 +41,14 @@ export function SecretField({ label, hint, secret, onChange, onClear }: Props) {
             onChange(e.target.value);
           }}
         />
-        <button type="button" onClick={() => setVisible((x) => !x)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 font-mono text-[11px] text-mist hover:text-cream">
+        <button type="button" onClick={() => setVisible((x) => !x)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 font-mono text-[11px] opacity-60 hover:opacity-100">
           {isVisible ? "hide" : "show"}
         </button>
       </div>
-      <div className="mt-1.5 flex justify-between text-xs text-mist">
+      <div className="mt-1.5 flex justify-between font-mono text-[11px] opacity-70">
         <span>{hint}</span>
         {secret.source === "you" && (
-          <button type="button" onClick={onClear} className="text-ember hover:underline">
+          <button type="button" onClick={onClear} className="text-pink hover:underline">
             remove my key
           </button>
         )}

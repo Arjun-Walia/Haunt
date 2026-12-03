@@ -14,7 +14,8 @@
     "ghost": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/ghost.ts",
     "db:migrate": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/migrate.ts",
     "test": "vitest run",
-    "setup": "npm install && npx playwright install chromium && npm run db:migrate"
+    "setup": "npm install && npx playwright install chromium && npm run db:migrate",
+    "assets:import": "tsx scripts/import-assets.ts"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

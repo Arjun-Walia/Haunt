@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { motion } from "motion/react";
+import { Statement } from "@/components/ui/statement";
 import { authClient } from "@/lib/auth-client";
 
 type Mode = "sign-in" | "sign-up";
@@ -17,16 +18,16 @@ type Props = {
 
 const COPY: Record<Mode, { stamp: string; title: string; lead: string; cta: string }> = {
   "sign-in": {
-    stamp: "[00:00:01] door creaks",
-    title: "Welcome back.",
+    stamp: "door creaks",
+    title: "Welcome back",
     lead: "Your ghosts kept the lights on.",
-    cta: "Let me in",
+    cta: "let me in",
   },
   "sign-up": {
-    stamp: "[00:00:00] new occupant",
-    title: "Move in.",
+    stamp: "new occupant",
+    title: "Move in",
     lead: "One account, three ghosts, no séance required.",
-    cta: "Create my account",
+    cta: "create my account",
   },
 };
 
@@ -89,29 +90,31 @@ export function AuthForm({ mode, next, providers, canSignUp }: Props) {
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       className="w-full max-w-md"
     >
-      <p className="log-stamp">{copy.stamp}</p>
-      <h1 className="mt-3 font-display text-6xl font-black tracking-[-0.04em] [font-variation-settings:'wdth'_112]">{copy.title}</h1>
-      <p className="mt-3 font-serif text-xl italic text-mist">{copy.lead}</p>
+      <p className="md-h mb-4 text-[15px]" data-md="##">
+        {copy.stamp}
+      </p>
+      <Statement text={copy.title} className="!text-[clamp(48px,6vw,96px)]" />
+      <p className="mt-4 font-serif text-[26px] italic leading-snug opacity-80">{copy.lead}</p>
 
       {hasSocial && (
         <div className="mt-10 grid gap-3 sm:grid-cols-2">
           {providers.github && (
-            <button type="button" onClick={() => handleSocial("github")} disabled={isPending} className="pill pill-ghost h-12 justify-center">
+            <button type="button" onClick={() => handleSocial("github")} disabled={isPending} className="pill pill-ghost justify-center">
               <GithubMark /> GitHub
             </button>
           )}
           {providers.google && (
-            <button type="button" onClick={() => handleSocial("google")} disabled={isPending} className="pill pill-ghost h-12 justify-center">
+            <button type="button" onClick={() => handleSocial("google")} disabled={isPending} className="pill pill-ghost justify-center">
               <GoogleMark /> Google
             </button>
           )}
         </div>
       )}
       {hasSocial && (
-        <div className="my-8 flex items-center gap-4 text-mist">
-          <span className="h-px flex-1 bg-line" />
-          <span className="font-mono text-xs">or with email</span>
-          <span className="h-px flex-1 bg-line" />
+        <div className="my-8 flex items-center gap-4 opacity-60">
+          <span className="h-px flex-1 bg-paper/20" />
+          <span className="font-mono text-[12px]">or with email</span>
+          <span className="h-px flex-1 bg-paper/20" />
         </div>
       )}
 
@@ -139,28 +142,28 @@ export function AuthForm({ mode, next, providers, canSignUp }: Props) {
           />
         </div>
         {error && (
-          <p role="alert" className="rounded-xl border border-alarm/40 bg-alarm/10 px-4 py-3 text-sm text-cream">
+          <p role="alert" className="rounded-[6px] bg-tomato px-4 py-3 font-mono text-[13px] text-paper">
             {error}
           </p>
         )}
-        <button type="submit" disabled={isPending} className="pill pill-ember h-12 w-full justify-center text-base disabled:opacity-60">
-          {isPending ? "Opening the door…" : copy.cta}
-          {!isPending && <span aria-hidden>→</span>}
+        <button type="submit" disabled={isPending} className="pill pill-pink w-full justify-center disabled:opacity-60">
+          {isPending ? "opening the door…" : copy.cta}
+          {!isPending && <i className="dot" aria-hidden />}
         </button>
       </form>
 
-      <p className="mt-8 text-sm text-mist">
+      <p className="mt-8 font-mono text-[13px] opacity-80">
         {mode === "sign-in" ? (
           canSignUp ? (
             <>
-              New here? <Link href={`/sign-up?next=${encodeURIComponent(next)}`} className="text-cream underline decoration-ember underline-offset-4">Create an account</Link>
+              New here? <Link href={`/sign-up?next=${encodeURIComponent(next)}`} className="underline decoration-pink underline-offset-4">Create an account</Link>
             </>
           ) : (
             "Sign-ups are closed on this server."
           )
         ) : (
           <>
-            Already haunting? <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className="text-cream underline decoration-ember underline-offset-4">Sign in</Link>
+            Already haunting? <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className="underline decoration-pink underline-offset-4">Sign in</Link>
           </>
         )}
       </p>

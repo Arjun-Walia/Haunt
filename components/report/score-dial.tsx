@@ -13,7 +13,7 @@ export function ScoreDial({ score, label = "friction" }: { score: number; label?
   const value = useMotionValue(0);
   const rounded = useTransform(value, (v) => Math.round(v));
   const dash = useTransform(value, (v) => C - (v / 100) * C * 0.75);
-  const tone = score >= 60 ? "#ff4d4d" : score >= 35 ? "#f75713" : "#9ccf7a";
+  const tone = score >= 60 ? "#e83729" : score >= 35 ? "#fc4109" : "#69b488";
 
   useEffect(() => {
     if (!isInView) return;
@@ -24,14 +24,14 @@ export function ScoreDial({ score, label = "friction" }: { score: number; label?
   return (
     <div className="relative grid place-items-center">
       <svg ref={ref} viewBox="0 0 180 180" className="h-48 w-48 -rotate-[135deg]" aria-hidden>
-        <circle cx="90" cy="90" r={R} fill="none" stroke="#2a2f4d" strokeWidth="14" strokeDasharray={`${C * 0.75} ${C}`} strokeLinecap="round" />
+        <circle cx="90" cy="90" r={R} fill="none" stroke="rgba(244,239,232,0.12)" strokeWidth="14" strokeDasharray={`${C * 0.75} ${C}`} strokeLinecap="round" />
         <motion.circle cx="90" cy="90" r={R} fill="none" stroke={tone} strokeWidth="14" strokeDasharray={C} style={{ strokeDashoffset: dash }} strokeLinecap="round" />
       </svg>
       <div className="absolute text-center">
-        <motion.p className="font-display text-6xl font-black tabular-nums" style={{ color: tone }}>
+        <motion.p className="font-display text-6xl font-extrabold tabular-nums" style={{ color: tone }}>
           {rounded}
         </motion.p>
-        <p className="label mb-0">{label}</p>
+        <p className="font-mono text-[12px] opacity-60">{label}</p>
       </div>
       <span className="sr-only">
         {label} score {score} out of 100

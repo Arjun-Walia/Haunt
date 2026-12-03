@@ -55,8 +55,8 @@ export function Interview({ runId, ghosts }: { runId: string; ghosts: Ghost[] })
   }
 
   return (
-    <div className="panel overflow-hidden">
-      <div className="flex flex-wrap gap-2 border-b border-line p-3">
+    <div className="overflow-hidden rounded-[6px] bg-ink-2">
+      <div className="flex flex-wrap gap-2 border-b border-paper/10 p-3">
         {ghosts.map((g) => (
           <button
             key={g.ghostId}
@@ -65,7 +65,7 @@ export function Interview({ runId, ghosts }: { runId: string; ghosts: Ghost[] })
               setMessages([]);
               setActive(g.ghostId);
             }}
-            className={`pill h-9 ${active === g.ghostId ? "pill-cream" : "pill-ghost"}`}
+            className={`pill ${active === g.ghostId ? "pill-pink" : "pill-ghost"}`}
           >
             <i className="h-2.5 w-2.5 rounded-full" style={{ background: g.color }} />
             {g.name}
@@ -75,10 +75,10 @@ export function Interview({ runId, ghosts }: { runId: string; ghosts: Ghost[] })
       <div ref={listRef} className="h-80 space-y-3 overflow-y-auto p-5" aria-live="polite">
         {!messages.length && (
           <div className="space-y-3">
-            <p className="font-serif text-xl italic text-mist">Ask {ghost?.name} anything about the walk.</p>
+            <p className="font-serif text-[26px] italic opacity-80">Ask {ghost?.name} anything about the walk.</p>
             <div className="flex flex-wrap gap-2">
               {STARTERS.map((s) => (
-                <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-line px-3 py-1.5 text-sm text-mist hover:border-ember hover:text-cream">
+                <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-paper/20 px-3 py-1.5 font-mono text-[12px] opacity-75 hover:border-pink hover:opacity-100">
                   {s}
                 </button>
               ))}
@@ -87,19 +87,19 @@ export function Interview({ runId, ghosts }: { runId: string; ghosts: Ghost[] })
         )}
         {messages.map((m, i) => (
           <motion.div key={`${m.at}-${i}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <p className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${m.role === "user" ? "bg-wall text-cream" : "bg-cream font-serif text-lg italic text-ink"}`}>{m.content}</p>
+            <p className={`max-w-[80%] whitespace-pre-wrap rounded-[22px] px-5 py-3 ${m.role === "user" ? "rounded-br-md bg-pink text-ink" : "rounded-bl-md bg-paper font-serif text-[20px] italic text-ink"}`}>{m.content}</p>
           </motion.div>
         ))}
-        {isPending && <p className="font-mono text-xs text-mist">{ghost?.name} is remembering…</p>}
+        {isPending && <p className="font-mono text-[12px] opacity-60">{ghost?.name} is remembering…</p>}
       </div>
-      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-line p-3">
+      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-paper/10 p-3">
         <label htmlFor="interview-input" className="sr-only">Message {ghost?.name}</label>
         <input id="interview-input" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={800} className="field" placeholder={`Ask ${ghost?.name ?? "the ghost"}…`} />
-        <button type="submit" disabled={isPending || !draft.trim()} className="pill pill-ember h-[2.9rem] shrink-0 disabled:opacity-50">
+        <button type="submit" disabled={isPending || !draft.trim()} className="pill pill-pink shrink-0 disabled:opacity-50">
           Ask
         </button>
       </form>
-      {error && <p role="alert" className="px-4 pb-3 text-sm text-alarm">{error}</p>}
+      {error && <p role="alert" className="px-4 pb-3 text-sm text-tomato">{error}</p>}
     </div>
   );
 }

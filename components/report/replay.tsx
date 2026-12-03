@@ -9,12 +9,12 @@ type Props = { runId: string; name: string; color: string; steps: StepRecord[] }
 /** Replay one ghost's walk: scrub through screenshots with the thought at each step. */
 export function Replay({ runId, name, color, steps }: Props) {
   const [index, setIndex] = useState(0);
-  if (!steps.length) return <p className="font-mono text-sm text-mist">{name} took no steps.</p>;
+  if (!steps.length) return <p className="font-mono text-sm opacity-60">{name} took no steps.</p>;
   const step = steps[Math.min(index, steps.length - 1)];
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-      <div className="relative overflow-hidden rounded-xl bg-night ring-1 ring-line">
+      <div className="relative overflow-hidden bg-paper p-2">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.img
             key={step.shot}
@@ -32,9 +32,9 @@ export function Replay({ runId, name, color, steps }: Props) {
         <p className="log-stamp">
           step {step.step} / {steps.length} · frustration {step.frustration}
         </p>
-        <p className="font-serif text-2xl italic leading-snug">“{step.thought}”</p>
-        <p className="font-mono text-xs text-mist">
-          <span className="text-cream">{step.action}</span>
+        <p className="font-serif text-[clamp(24px,2.2vw,38px)] italic leading-snug">“{step.thought}”</p>
+        <p className="font-mono text-[12px] opacity-70">
+          <span>&gt; {step.action}</span>
           {step.target && <> → {step.target}</>}
           {step.text && <> · typed “{step.text}”</>}
           <br />
@@ -58,7 +58,7 @@ export function Replay({ runId, name, color, steps }: Props) {
               tabIndex={-1}
               onClick={() => setIndex(i)}
               className="h-6 flex-1 rounded-sm transition"
-              style={{ background: i === index ? color : `color-mix(in oklab, ${color} ${10 + s.frustration * 0.6}%, #141729)` }}
+              style={{ background: i === index ? color : `color-mix(in oklab, ${color} ${10 + s.frustration * 0.6}%, #2a2728)` }}
               title={`step ${s.step}`}
             />
           ))}

@@ -22,7 +22,7 @@ export const PRESET_PERSONAS: readonly Persona[] = [
       "You are on your phone between two meetings. You skim, you never read paragraphs, you click the most prominent thing that might work. Spinners, extra steps, modals, long forms and anything that asks you to read make you annoyed fast. If the second attempt fails, you leave.",
     inputMode: "pointer",
     temper: 80,
-    color: "#fc4109",
+    color: "#f8d867",
   },
   {
     id: "keyboard-only",
@@ -47,7 +47,7 @@ export const CustomPersonaSchema = z.object({
 });
 export type CustomPersonaInput = z.infer<typeof CustomPersonaSchema>;
 
-const CUSTOM_COLORS = ["#69b488", "#f8d867", "#5d9dc5"];
+const CUSTOM_COLORS = ["#69b488", "#5d9dc5", "#e7bfff"];
 
 export function customPersona(input: CustomPersonaInput, index: number): Persona {
   return {

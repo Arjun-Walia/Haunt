@@ -31,14 +31,14 @@ export function SitesEditor({ server, value, onChange }: Props) {
     <div className="space-y-4">
       <ul className="flex flex-wrap gap-2">
         {server.map((o) => (
-          <li key={o} className="rounded-full bg-haze px-3 py-1.5 font-mono text-xs text-mist" title="Set by the server (.env)">
+          <li key={o} className="pill pill-ghost font-mono !text-[12px] !font-normal opacity-70" title="Set by the server (.env)">
             🔒 {o}
           </li>
         ))}
         {value.map((o) => (
-          <li key={o} className="flex items-center gap-2 rounded-full bg-cream py-1.5 pl-3 pr-1.5 font-mono text-xs text-ink">
+          <li key={o} className="pill pill-pink pr-2 font-mono !text-[12px] !font-normal">
             {o}
-            <button type="button" aria-label={`Remove ${o}`} onClick={() => onChange(value.filter((x) => x !== o))} className="grid h-5 w-5 place-items-center rounded-full bg-ink/10 hover:bg-alarm hover:text-cream">
+            <button type="button" aria-label={`Remove ${o}`} onClick={() => onChange(value.filter((x) => x !== o))} className="grid h-6 w-6 place-items-center rounded-full bg-ink/10 hover:bg-ink hover:text-paper">
               ×
             </button>
           </li>
@@ -47,9 +47,9 @@ export function SitesEditor({ server, value, onChange }: Props) {
       <form onSubmit={handleAdd} className="flex gap-2">
         <label htmlFor="site-input" className="sr-only">Add an allowed site</label>
         <input id="site-input" className="field font-mono" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="https://staging.myapp.dev" />
-        <button type="submit" className="pill pill-cream h-[2.9rem] shrink-0">Allow</button>
+        <button type="submit" className="pill pill-paper shrink-0">allow</button>
       </form>
-      {error && <p className="text-sm text-ember">{error}</p>}
+      {error && <p className="font-mono text-[13px] text-pink">{error}</p>}
     </div>
   );
 }

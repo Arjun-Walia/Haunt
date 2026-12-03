@@ -18,3 +18,5 @@ test-results/
 coverage/
 vault/.obsidian/workspace*.json
 vault/.obsidian/cache
+brand/incoming/*
+!brand/incoming/.gitkeep

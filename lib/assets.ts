@@ -38,14 +38,6 @@ export const ASSETS = {
     alt: "A plant growing out of a ceramic planter shaped like a foot",
     brief: "Cream ceramic foot-shaped planter with a leafy plant. Transparent bg.",
   },
-  browserGlow: {
-    key: "browserGlow",
-    src: "/assets/scene/browser-glow.webp",
-    width: 1400,
-    height: 900,
-    alt: "A glowing orange browser window floating in the dark",
-    brief: "Close-up glowing orange browser window, three dots, soft bloom.",
-  },
   swarm: {
     key: "swarm",
     src: "/assets/scene/swarm.webp",

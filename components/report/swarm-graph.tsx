@@ -41,7 +41,7 @@ export function SwarmGraph({ paths }: { paths: GhostPath[] }) {
         label: p.name,
         style: { stroke: p.color, strokeWidth: 2.5 },
         labelStyle: { fill: p.color, fontFamily: "var(--font-mono)", fontSize: 11 },
-        labelBgStyle: { fill: "#0c0e1a" },
+        labelBgStyle: { fill: "#201e1f" },
         markerEnd: { type: MarkerType.ArrowClosed, color: p.color },
       });
     }
@@ -52,8 +52,8 @@ export function SwarmGraph({ paths }: { paths: GhostPath[] }) {
     position: { x: i * 260, y: i % 2 ? 110 : 0 },
     data: { label: `${k}  ·  ${visits.get(k)} views` },
     style: {
-      background: stuck.has(k) ? "#ff4d4d" : "#ecebe6",
-      color: stuck.has(k) ? "#ecebe6" : "#1b1b1f",
+      background: stuck.has(k) ? "#e83729" : "#f4efe8",
+      color: stuck.has(k) ? "#f4efe8" : "#201e1f",
       border: "none",
       borderRadius: 999,
       fontFamily: "var(--font-mono)",
@@ -61,16 +61,16 @@ export function SwarmGraph({ paths }: { paths: GhostPath[] }) {
       fontWeight: 600,
       padding: "10px 16px",
       width: "auto",
-      boxShadow: stuck.has(k) ? "0 0 0 6px rgba(255,77,77,0.2)" : "0 10px 24px -12px rgba(0,0,0,0.8)",
+      boxShadow: stuck.has(k) ? "0 0 0 6px rgba(232,55,41,0.25)" : "0 10px 24px -12px rgba(0,0,0,0.5)",
     },
   }));
 
-  if (!nodes.length) return <p className="font-mono text-sm text-mist">No pages visited.</p>;
+  if (!nodes.length) return <p className="font-mono text-sm opacity-60">No pages visited.</p>;
 
   return (
-    <div className="h-[22rem] overflow-hidden rounded-2xl bg-night ring-1 ring-line">
+    <div className="h-[24rem] overflow-hidden rounded-[6px] bg-cobalt">
       <ReactFlow nodes={nodes} edges={[...edgeMap.values()]} fitView fitViewOptions={{ padding: 0.3 }} nodesConnectable={false} proOptions={{ hideAttribution: true }}>
-        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="#2a2f4d" />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="rgba(244,239,232,0.25)" />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>

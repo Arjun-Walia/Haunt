@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState, useTransition, type ReactNode } from "react";
 import { api } from "@/lib/client-api";
 import type { SettingsView } from "@/lib/settings";
+import { Statement } from "@/components/ui/statement";
 import { SecretField } from "./secret-field";
 import { SitesEditor } from "./sites-editor";
 
@@ -24,11 +25,11 @@ const PROVIDERS: { id: Provider; name: string; note: string }[] = [
 
 function Section({ id, index, title, lead, children }: { id?: string; index: string; title: string; lead: string; children: ReactNode }) {
   return (
-    <section id={id} className="grid scroll-mt-28 gap-6 border-t border-line pt-10 lg:grid-cols-[18rem_1fr]">
+    <section id={id} className="grid scroll-mt-28 gap-6 border-t border-paper/10 pt-10 lg:grid-cols-[18rem_1fr]">
       <div>
-        <p className="font-mono text-sm text-ember">{index}</p>
-        <h2 className="mt-1 font-display text-2xl font-black tracking-tight">{title}</h2>
-        <p className="mt-2 text-sm text-mist">{lead}</p>
+        <p className="polaroid-num !text-pink">{index}</p>
+        <h2 className="mt-1 text-[clamp(22px,2vw,34px)] font-light tracking-[-0.02em]">{title}</h2>
+        <p className="mt-2 font-mono text-[13px] opacity-60">{lead}</p>
       </div>
       <div className="space-y-5">{children}</div>
     </section>
@@ -83,16 +84,16 @@ export function SettingsForm({ initial, account, server }: Props) {
   return (
     <div className="space-y-12">
       <header>
-        <p className="log-stamp">[settings.env] stored encrypted · keys never leave the server</p>
-        <h1 className="mt-4 font-display text-[clamp(3rem,2rem+4vw,6rem)] font-black leading-[0.9] tracking-[-0.045em] [font-variation-settings:'wdth'_115]">
-          Wiring &amp; <span className="font-serif font-normal italic tracking-normal text-ember">fuses</span>
-        </h1>
+        <p className="md-h mb-4 text-[15px]" data-md="##">
+          stored encrypted · keys never leave the server
+        </p>
+        <Statement text="Wiring and fuses." serifWords={["fuses."]} />
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <span className={`flex items-center gap-2 rounded-full px-4 py-2 font-mono text-xs ${view.providerReady ? "bg-moss/15 text-moss" : "bg-ember/15 text-ember"}`}>
-            <i className={`h-2 w-2 rounded-full ${view.providerReady ? "bg-moss" : "bg-ember"}`} />
+          <span className={`pill font-mono !text-[13px] !font-normal ${view.providerReady ? "bg-mint text-ink" : "bg-tomato text-paper"}`}>
+            <i className="dot !bg-current" />
             {view.providerReady ? `ready · ${view.values.provider}` : view.providerProblem}
           </span>
-          {server.mockForced && <span className="rounded-full bg-sky/15 px-4 py-2 font-mono text-xs text-sky">MOCK=1 is set on the server: every run uses the mock brain</span>}
+          {server.mockForced && <span className="pill bg-sky font-mono !text-[13px] !font-normal text-ink">MOCK=1 is set on the server: every run uses the mock brain</span>}
         </div>
       </header>
 
@@ -104,10 +105,10 @@ export function SettingsForm({ initial, account, server }: Props) {
               type="button"
               onClick={() => set("provider", p.id)}
               aria-pressed={provider === p.id}
-              className={`rounded-2xl border p-4 text-left transition ${provider === p.id ? "border-ember bg-ember/10" : "border-line hover:border-mist/50"}`}
+              className={`rounded-[6px] p-4 text-left transition duration-500 ${provider === p.id ? "bg-pink text-ink" : "bg-ink-2 hover:bg-ink-3"}`}
             >
-              <p className="font-display text-lg font-black">{p.name}</p>
-              <p className="text-sm text-mist">{p.note}</p>
+              <p className="text-[19px] font-bold">{p.name}</p>
+              <p className="font-mono text-[12px] opacity-70">{p.note}</p>
             </button>
           ))}
         </div>
@@ -148,47 +149,47 @@ export function SettingsForm({ initial, account, server }: Props) {
             </div>
           </div>
         )}
-        {provider === "mock" && <p className="rounded-2xl bg-haze p-4 text-sm text-mist">Mock ghosts follow your goal&apos;s words, fill forms with the dummy identity and catch the classic problems (unreachable buttons, invisible focus, vague errors, tiny targets). Good for demos and for testing Haunt itself.</p>}
+        {provider === "mock" && <p className="rounded-[6px] bg-ink-2 p-4 font-serif text-[20px] italic leading-snug">Mock ghosts follow your goal&apos;s words, fill forms with the dummy identity and catch the classic problems (unreachable buttons, invisible focus, vague errors, tiny targets). Good for demos and for testing Haunt itself.</p>}
 
         <datalist id="model-list">{models?.map((m) => <option key={m} value={m} />)}</datalist>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={testConnection} disabled={isTesting || isDirty} className="pill pill-ghost disabled:opacity-50" title={isDirty ? "Save first" : undefined}>
-            {isTesting ? "Knocking…" : "Test connection & list models"}
+          <button type="button" onClick={testConnection} disabled={isTesting || isDirty} className="pill pill-ghost disabled:opacity-40" title={isDirty ? "Save first" : undefined}>
+            {isTesting ? "knocking…" : "test connection & list models"}
           </button>
-          <label className="flex items-center gap-3 text-sm text-mist">
+          <label className="flex items-center gap-3 font-mono text-[13px] opacity-80">
             requests / minute
             <input type="number" min={1} max={600} className="field h-10 w-24 font-mono" value={Number(v.rpm ?? 12)} onChange={(e) => set("rpm", Number(e.target.value))} />
           </label>
         </div>
-        {models && models.length > 0 && <p className="font-mono text-xs text-mist">Available: {models.slice(0, 18).join(" · ")}{models.length > 18 ? " …" : ""}</p>}
+        {models && models.length > 0 && <p className="font-mono text-[12px] opacity-60">Available: {models.slice(0, 18).join(" · ")}{models.length > 18 ? " …" : ""}</p>}
       </Section>
 
       <Section index="02" title="Run defaults" lead="Used when the New Run form doesn't override them.">
         <div className="grid gap-5 md:grid-cols-3">
-          <label className="panel block p-5">
+          <label className="block rounded-[6px] bg-ink-2 p-5">
             <span className="label">step cap</span>
             <input type="range" min={3} max={40} value={Number(v.maxSteps)} onChange={(e) => set("maxSteps", Number(e.target.value))} className="w-full accent-ember" />
-            <span className="font-display text-3xl font-black">{String(v.maxSteps)}</span>
+            <span className="font-display text-[40px] font-extrabold leading-none">{String(v.maxSteps)}</span>
           </label>
-          <div className="panel p-5">
+          <div className="rounded-[6px] bg-ink-2 p-5">
             <span className="label">device</span>
             <div className="flex gap-2">
               {(["desktop", "mobile"] as const).map((d) => (
-                <button key={d} type="button" onClick={() => set("viewport", d)} className={`pill h-9 ${v.viewport === d ? "pill-cream" : "pill-ghost"}`}>{d}</button>
+                <button key={d} type="button" onClick={() => set("viewport", d)} className={`pill ${v.viewport === d ? "pill-pink" : "pill-ghost"}`}>{d}</button>
               ))}
             </div>
           </div>
-          <div className="panel p-5">
+          <div className="rounded-[6px] bg-ink-2 p-5">
             <span className="label">network</span>
             <div className="flex gap-2">
               {(["fast", "slow-3g"] as const).map((n) => (
-                <button key={n} type="button" onClick={() => set("network", n)} className={`pill h-9 ${v.network === n ? "pill-cream" : "pill-ghost"}`}>{n}</button>
+                <button key={n} type="button" onClick={() => set("network", n)} className={`pill ${v.network === n ? "pill-pink" : "pill-ghost"}`}>{n}</button>
               ))}
             </div>
           </div>
         </div>
         <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" checked={Boolean(v.headful)} onChange={(e) => set("headful", e.target.checked)} className="h-5 w-5 accent-ember" />
+          <input type="checkbox" checked={Boolean(v.headful)} onChange={(e) => set("headful", e.target.checked)} className="h-5 w-5 accent-pink" />
           Open a visible Chromium window on the server while ghosts walk (local machine only)
         </label>
       </Section>
@@ -198,23 +199,23 @@ export function SettingsForm({ initial, account, server }: Props) {
       </Section>
 
       <Section index="04" title="Account" lead="Who's holding the lantern.">
-        <div className="panel grid gap-1 p-5 font-mono text-sm">
-          <p><span className="text-mist">name </span>{account.name || "—"}</p>
-          <p><span className="text-mist">email </span>{account.email}</p>
-          <p><span className="text-mist">oauth on this server </span>{[server.oauth.github && "GitHub", server.oauth.google && "Google"].filter(Boolean).join(", ") || "none (add client ids to .env.local)"}</p>
-          <p><span className="text-mist">sign-ups </span>{server.signups ? "open" : "closed"}</p>
+        <div className="notebook grid gap-0 rounded-[6px] py-4 pl-[72px] pr-5 font-mono text-[14px] leading-8 [--margin:56px]">
+          <p><span className="opacity-50">name </span>{account.name || "—"}</p>
+          <p><span className="opacity-50">email </span>{account.email}</p>
+          <p><span className="opacity-50">oauth on this server </span>{[server.oauth.github && "GitHub", server.oauth.google && "Google"].filter(Boolean).join(", ") || "none (add client ids to .env.local)"}</p>
+          <p><span className="opacity-50">sign-ups </span>{server.signups ? "open" : "closed"}</p>
         </div>
       </Section>
 
       <AnimatePresence>
         {(isDirty || toast) && (
           <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-0 bottom-6 z-40 flex justify-center px-4">
-            <div className="panel flex items-center gap-4 py-2 pl-5 pr-2 backdrop-blur-md">
-              {toast ? <p className={`text-sm ${toast.kind === "ok" ? "text-moss" : "text-alarm"}`} role="status">{toast.text}</p> : <p className="text-sm text-mist">Unsaved changes</p>}
+            <div className="flex items-center gap-3 rounded-full bg-paper py-1.5 pl-5 pr-1.5 text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)]">
+              {toast ? <p className={`font-mono text-[13px] ${toast.kind === "ok" ? "text-bottle" : "text-tomato"}`} role="status">{toast.text}</p> : <p className="font-mono text-[13px]">unsaved changes</p>}
               {isDirty && (
                 <>
-                  <button type="button" onClick={() => setDraft({})} className="pill pill-ghost h-10">Discard</button>
-                  <button type="button" onClick={() => save()} disabled={isSaving} className="pill pill-ember h-10">{isSaving ? "Saving…" : "Save"}</button>
+                  <button type="button" onClick={() => setDraft({})} className="pill pill-ghost">discard</button>
+                  <button type="button" onClick={() => save()} disabled={isSaving} className="pill pill-pink">{isSaving ? "saving…" : "save"} <i className="dot" aria-hidden /></button>
                 </>
               )}
             </div>

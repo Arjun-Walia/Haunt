@@ -39,7 +39,11 @@ function Elapsed({ since, isRunning }: { since: number; isRunning: boolean }) {
     return () => clearInterval(id);
   }, [isRunning]);
   const s = Math.max(0, Math.round((now - since) / 1000));
-  return <span className="tabular-nums">{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`}</span>;
+  return (
+    <span className="tabular-nums" suppressHydrationWarning>
+      {`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`}
+    </span>
+  );
 }
 
 export function RunMonitor({ run }: { run: Run }) {
@@ -69,26 +73,28 @@ export function RunMonitor({ run }: { run: Run }) {
     <div className="space-y-8">
       <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <p className="log-stamp flex items-center gap-2">
+          <p className="md-h mb-4 flex items-center gap-2 text-[15px]" data-md="##">
+            {shortUrl(run.url)} · {run.options.viewport} · {run.options.network} · {run.options.agentModel}
             {isLive && <i className="live-dot" aria-hidden />}
-            [live.log] {shortUrl(run.url)} · {run.options.viewport} · {run.options.network} · {run.options.agentModel}
           </p>
-          <h1 className="mt-3 font-display text-[clamp(2.4rem,1.6rem+3vw,4.6rem)] font-black leading-[0.95] tracking-[-0.04em]">{run.goal}</h1>
+          <h1 className="max-w-[24ch] text-cap font-light leading-[1.05] tracking-[-0.02em]">
+            &ldquo;{run.goal}&rdquo;<i className="dot ml-1 align-[0.5em]" aria-hidden />
+          </h1>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <div className="panel px-5 py-3 text-right">
-            <p className="label mb-0">{STATUS_LABEL[state.status] ?? state.status}</p>
-            <p className="font-display text-2xl font-black">
+          <div className="text-right">
+            <p className="font-mono text-[12px] opacity-60">{STATUS_LABEL[state.status] ?? state.status}</p>
+            <p className="font-display text-[40px] font-extrabold leading-none tabular-nums">
               <Elapsed since={run.createdAt} isRunning={isLive} />
             </p>
           </div>
           {isLive ? (
-            <button type="button" onClick={handleStop} disabled={isStopping} className="pill h-14 bg-alarm px-6 text-base text-cream disabled:opacity-50">
-              {isStopping ? "Calling them back…" : "Stop the run"}
+            <button type="button" onClick={handleStop} disabled={isStopping} className="pill bg-tomato text-paper disabled:opacity-50">
+              {isStopping ? "calling them back…" : "stop the run"}
             </button>
           ) : (
-            <button type="button" onClick={() => router.push("/dashboard/new")} className="pill pill-ghost h-14 px-6">
-              New run
+            <button type="button" onClick={() => router.push("/dashboard/new")} className="pill pill-ghost">
+              new run
             </button>
           )}
         </div>
@@ -96,18 +102,18 @@ export function RunMonitor({ run }: { run: Run }) {
 
       <AnimatePresence>
         {state.isReportReady && (
-          <motion.div initial={{ opacity: 0, y: -16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="flex flex-col items-start justify-between gap-4 rounded-[1.4rem] bg-cream p-6 text-ink md:flex-row md:items-center">
+          <motion.div initial={{ opacity: 0, y: -16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="flex flex-col items-start justify-between gap-4 rounded-[6px] bg-mint p-6 text-ink md:flex-row md:items-center">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink/60">report.md is on the table</p>
-              <p className="font-display text-3xl font-black tracking-tight">{issueTotal} problems found. Want to see the evidence?</p>
+              <p className="font-mono text-[13px] opacity-70">&gt; report written</p>
+              <p className="text-[clamp(22px,2.2vw,40px)] font-light leading-tight">{issueTotal} problems found. <span className="font-serif italic">Want the evidence?</span></p>
             </div>
-            <Link href={`/dashboard/runs/${run.id}/report`} className="pill pill-ember h-12 px-6 text-base">
-              Read the report →
+            <Link href={`/dashboard/runs/${run.id}/report`} className="pill pill-ink">
+              read the report <i className="dot" aria-hidden />
             </Link>
           </motion.div>
         )}
         {state.status === "failed" && (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="alert" className="rounded-2xl border border-alarm/50 bg-alarm/10 p-5 text-cream">
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="alert" className="rounded-[6px] bg-tomato p-5 text-paper">
             The run failed: {state.statusMessage ?? "unknown error"}
           </motion.p>
         )}
@@ -120,26 +126,26 @@ export function RunMonitor({ run }: { run: Run }) {
           ))}
         </section>
 
-        <aside className="panel flex max-h-[44rem] flex-col overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <p className="font-mono text-xs">live.log</p>
-            <span className={`font-mono text-[10px] ${state.isConnected ? "text-moss" : "text-mist"}`}>{state.isConnected ? "● streaming" : "○ idle"}</span>
+        <aside className="flex max-h-[44rem] flex-col overflow-hidden rounded-[6px] bg-ink-2">
+          <div className="flex items-center justify-between border-b border-paper/10 px-4 py-3">
+            <p className="font-mono text-[13px]">live.log</p>
+            <span className={`font-mono text-[11px] ${state.isConnected ? "text-mint" : "opacity-50"}`}>{state.isConnected ? "● streaming" : "○ idle"}</span>
           </div>
-          <ol ref={feedRef} className="flex-1 space-y-1.5 overflow-y-auto p-4 font-mono text-[11.5px] leading-relaxed" aria-live="polite">
+          <ol ref={feedRef} className="flex-1 space-y-1.5 overflow-y-auto p-4 font-mono text-[12.5px] leading-relaxed" aria-live="polite">
             {state.feed.map((e) => {
               const text = describe(e, names);
               if (!text) return null;
               const color = "ghostId" in e && e.ghostId ? colors.get(e.ghostId) : undefined;
               const isIssue = e.type === "issue";
               return (
-                <motion.li key={e.seq} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className={`flex gap-2 ${isIssue ? "text-ember" : "text-cream/80"}`}>
-                  <span className="shrink-0 text-mist">{logStamp(e.at)}</span>
+                <motion.li key={e.seq} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className={`flex gap-2 ${isIssue ? "text-pink" : "text-paper/85"}`}>
+                  <span className="shrink-0 opacity-45">{logStamp(e.at)}</span>
                   {color && <i className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />}
                   <span className="break-words">{text}</span>
                 </motion.li>
               );
             })}
-            {!state.feed.length && <li className="text-mist">waiting for the first footstep…</li>}
+            {!state.feed.length && <li className="opacity-50">waiting for the first footstep…</li>}
           </ol>
         </aside>
       </div>
