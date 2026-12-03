@@ -5,10 +5,25 @@
 <p align="center"><strong>Send a swarm of ghost users into your app before real ones arrive.</strong></p>
 
 <p align="center">
+  <a href="https://haunt-eta.vercel.app"><strong>Live demo</strong></a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#getting-started">Run it locally</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Arjun-Walia/Haunt/actions/workflows/ci.yml"><img src="https://github.com/Arjun-Walia/Haunt/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D24-339933.svg" alt="Node 24+">
+</p>
+
+<p align="center">
   <img src="public/og.png" alt="Haunt: a ghost in striped pyjamas inspecting a glowing browser window" width="640">
 </p>
 
 Give Haunt a URL and a goal in plain words. AI personas ("ghosts") try to reach that goal in real Chromium browsers while you watch them live: every screenshot, every thought, every click, and how frustrated they are getting. When they finish, you get a friction report: problems ranked by how hard they block the goal, the screenshot where each one happened, a concrete fix, and a one-click GitHub issue.
+
+> **Live demo: https://haunt-eta.vercel.app.** Watch the landing film, create an account and explore the dashboard and settings. Ghost runs drive a real Chromium browser, which Vercel's serverless functions cannot host, so to see ghosts walk a site, [run Haunt locally](#getting-started). It takes about five minutes and needs no API key (choose **Mock brain** in Settings).
 
 ---
 
@@ -16,6 +31,7 @@ Give Haunt a URL and a goal in plain words. AI personas ("ghosts") try to reach 
 
 - [Why we built it](#why-we-built-it)
 - [What it does](#what-it-does)
+- [Screenshots](#screenshots)
 - [Meet the ghosts](#meet-the-ghosts)
 - [How it works](#how-it-works)
 - [Architecture](#architecture)
@@ -29,6 +45,7 @@ Give Haunt a URL and a goal in plain words. AI personas ("ghosts") try to reach 
 - [Commands](#commands)
 - [HTTP API](#http-api)
 - [Status and roadmap](#status-and-roadmap)
+- [Contributing and license](#contributing-and-license)
 - [Credits](#credits)
 
 ---
@@ -51,6 +68,17 @@ The most honest signal in UX is the pause before a click: the moment someone hes
 | **Configure** | Each user sets provider, API keys, models, step cap, device, network speed and allowed sites in Settings. Keys are encrypted and never sent back to the browser. |
 
 A demo target ships with the app: **Lantern Post** (`/playground`), a small newsletter site with three UX bugs planted on purpose. `/playground?fixed=1` serves the repaired version, so you can show the before-and-after in one minute.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![The landing film: a ghost in striped pyjamas with a magnifying glass under a lamp](docs/screenshots/landing.png) | ![The overview dashboard: friction, completion, blocking issues and steps, with charts per ghost](docs/screenshots/dashboard.png) |
+| **Landing film.** A scroll-driven story of what Haunt does. | **Overview.** Friction over time, which ghosts make it, where they quit. |
+
+![A friction report: 3 of 3 ghosts did not make it, friction 48, with a card per ghost](docs/screenshots/report.png)
+
+**Report.** The verdict, friction score and each ghost's walk, followed by ranked problems with screenshot evidence and fixes. (A demo run against Lantern Post with the mock brain.)
 
 ## Meet the ghosts
 
@@ -260,6 +288,7 @@ All variables are in `.env.example`. Users can override provider, keys, models, 
 | `npm run db:migrate` | Create or update the schema (also runs on server start) |
 | `npm run assets:import` | Convert images in `brand/incoming/` into the illustration slots (see [ASSETS.md](ASSETS.md)) |
 | `npm run brand:assets` | Rebuild favicon, app icons and the social card |
+| `npm test` | Unit tests (Vitest): redirect guard, ghost safety fences, key encryption, analytics, formatting |
 | `npm run typecheck`, `npm run lint` | Checks |
 
 ## HTTP API
@@ -278,13 +307,19 @@ All routes need a signed-in session and return `{ success, data, error }`.
 
 ## Status and roadmap
 
-Working today: accounts, encrypted settings, the ghost engine with four providers, live monitor, reports with evidence, interviews, swarm graph, replay, analytics, the landing film and the demo target. Typecheck and lint pass and `next build` succeeds.
+Working today: accounts, encrypted settings, the ghost engine with four providers, live monitor, reports with evidence, interviews, swarm graph, replay, analytics, the landing film and the demo target. Every push and pull request runs lint, typecheck, unit tests and `next build` in [GitHub Actions](.github/workflows/ci.yml).
 
 Not yet:
 
-- Automated tests.
+- End-to-end tests of a full ghost run in CI (unit tests cover the safety and data logic today).
 - A live run on the Gemini API (the integration is built; the runs so far used DeepSeek and the mock brain).
 - Run-to-run comparison, scheduled runs and a CI check that fails a build when friction rises.
+
+## Contributing and license
+
+Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions and the checks to run, and follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+Haunt is released under the [MIT License](LICENSE).
 
 ## Credits
 
