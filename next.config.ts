@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   // server code straightforward; see vault/Decisions/ADR-003.
   cacheComponents: false,
   serverExternalPackages: ["playwright", "playwright-core"],
+  // The dev badge would show up in ghost screenshots (they noticed it), so keep it off.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

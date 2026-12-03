@@ -54,7 +54,21 @@ export function RunMonitor({ run }: { run: Run }) {
   const names = new Map(run.ghosts.map((g) => [g.ghostId, g.persona.name]));
   const colors = new Map(run.ghosts.map((g) => [g.ghostId, g.persona.color]));
   const isLive = ["queued", "running", "reporting"].includes(state.status);
-  const issueTotal = Object.values(state.ghosts).reduce((a, g) => a + g.issues.length, 0);
+  const rawNotes = Object.values(state.ghosts).reduce((a, g) => a + g.issues.length, 0);
+  const [reportCount, setReportCount] = useState<number | null>(run.report?.issues.length ?? null);
+
+  // The report merges duplicate notes, so ask for its real count once it exists.
+  useEffect(() => {
+    if (!state.isReportReady || reportCount !== null) return;
+    let isCurrent = true;
+    api<Run>(`/api/runs/${run.id}`)
+      .then((r) => isCurrent && setReportCount(r.report?.issues.length ?? 0))
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [state.isReportReady, reportCount, run.id]);
+  const issueTotal = reportCount ?? rawNotes;
 
   useEffect(() => {
     feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: "smooth" });
@@ -105,7 +119,7 @@ export function RunMonitor({ run }: { run: Run }) {
           <motion.div initial={{ opacity: 0, y: -16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="flex flex-col items-start justify-between gap-4 rounded-[6px] bg-mint p-6 text-ink md:flex-row md:items-center">
             <div>
               <p className="font-mono text-[13px] opacity-70">&gt; report written</p>
-              <p className="text-[clamp(22px,2.2vw,40px)] font-light leading-tight">{issueTotal} problems found. <span className="font-serif italic">Want the evidence?</span></p>
+              <p className="text-[clamp(22px,2.2vw,40px)] font-light leading-tight">{issueTotal} problem{issueTotal === 1 ? "" : "s"} found. <span className="font-serif italic">Want the evidence?</span></p>
             </div>
             <Link href={`/dashboard/runs/${run.id}/report`} className="pill pill-ink">
               read the report <i className="dot" aria-hidden />

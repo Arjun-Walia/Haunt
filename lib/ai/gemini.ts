@@ -1,6 +1,5 @@
 import { ApiError, GoogleGenAI, type Part } from "@google/genai";
-import { z } from "zod";
-import { ProviderError, type ChatRequest, type JsonRequest, type ModelClient, type Purpose } from "./client";
+import { jsonSchemaFor, ProviderError, type ChatRequest, type JsonRequest, type ModelClient, type Purpose } from "./client";
 
 interface GeminiConfig {
   apiKey: string;
@@ -13,12 +12,6 @@ function toProviderError(err: unknown): ProviderError {
   if (err instanceof ApiError) return new ProviderError(`Gemini: ${err.message}`, err.status);
   const message = err instanceof Error ? err.message : String(err);
   return new ProviderError(`Gemini: ${message}`, null);
-}
-
-/** Zod → JSON Schema in the subset Gemini's responseJsonSchema accepts. */
-function jsonSchemaFor(schema: z.ZodType<unknown>): Record<string, unknown> {
-  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema, { target: "draft-2020-12" }) as Record<string, unknown>;
-  return rest;
 }
 
 export function geminiClient(config: GeminiConfig): ModelClient {

@@ -18,7 +18,7 @@ type Props = {
 
 const PROVIDERS: { id: Provider; name: string; note: string }[] = [
   { id: "gemini", name: "Gemini", note: "Sees screenshots. Recommended." },
-  { id: "deepseek", name: "DeepSeek", note: "Text only: element list + page text." },
+  { id: "deepseek", name: "DeepSeek", note: "Flash sees screenshots; V4-Pro writes reports." },
   { id: "openai-compatible", name: "OpenAI-compatible", note: "Any /chat/completions endpoint. Text only." },
   { id: "mock", name: "Mock brain", note: "Scripted ghosts. Zero API calls." },
 ];
@@ -130,9 +130,14 @@ export function SettingsForm({ initial, account, server }: Props) {
         {provider === "deepseek" && (
           <div className="grid gap-5 md:grid-cols-2">
             <SecretField label="DeepSeek API key" hint="platform.deepseek.com → API keys" secret={view.secrets.deepseekApiKey} onChange={(val) => set("deepseekApiKey", val)} onClear={() => save({ deepseekApiKey: null })} />
+            <div />
             <div>
-              <label className="label" htmlFor="deepseekModel">model</label>
+              <label className="label" htmlFor="deepseekModel">ghost model (every step) · flash sees screenshots</label>
               <input id="deepseekModel" className="field font-mono" value={String(v.deepseekModel ?? "")} onChange={(e) => set("deepseekModel", e.target.value)} list="model-list" />
+            </div>
+            <div>
+              <label className="label" htmlFor="deepseekReportModel">report model (once per run)</label>
+              <input id="deepseekReportModel" className="field font-mono" value={String(v.deepseekReportModel ?? "")} onChange={(e) => set("deepseekReportModel", e.target.value)} list="model-list" />
             </div>
           </div>
         )}

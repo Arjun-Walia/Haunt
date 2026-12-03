@@ -27,6 +27,7 @@ const StoredSettingsSchema = z.object({
   openaiBaseUrl: z.string().url().optional(),
   openaiModel: z.string().optional(),
   deepseekModel: z.string().optional(),
+  deepseekReportModel: z.string().optional(),
   agentModel: z.string().optional(),
   reportModel: z.string().optional(),
   maxSteps: z.number().int().min(3).max(40).optional(),
@@ -51,6 +52,7 @@ export const SettingsUpdateSchema = z.object({
   openaiBaseUrl: z.union([z.literal(""), z.string().trim().url()]).nullable().optional(),
   openaiModel: z.string().trim().max(120).nullable().optional(),
   deepseekModel: z.string().trim().max(120).nullable().optional(),
+  deepseekReportModel: z.string().trim().max(120).nullable().optional(),
   agentModel: z.string().trim().max(120).nullable().optional(),
   reportModel: z.string().trim().max(120).nullable().optional(),
   maxSteps: z.number().int().min(3).max(40).nullable().optional(),
@@ -69,6 +71,7 @@ export interface EffectiveSettings {
   geminiApiKey?: string;
   deepseekApiKey?: string;
   deepseekModel: string;
+  deepseekReportModel: string;
   openaiApiKey?: string;
   openaiBaseUrl?: string;
   openaiModel?: string;
@@ -127,6 +130,7 @@ export function getEffectiveSettings(userId: string): EffectiveSettings {
     geminiApiKey: s.geminiApiKey ?? e.GEMINI_API_KEY,
     deepseekApiKey: s.deepseekApiKey ?? e.DEEPSEEK_API_KEY,
     deepseekModel: s.deepseekModel ?? e.DEEPSEEK_MODEL,
+    deepseekReportModel: s.deepseekReportModel ?? e.DEEPSEEK_REPORT_MODEL,
     openaiApiKey: s.openaiApiKey ?? e.OPENAI_COMPAT_API_KEY,
     openaiBaseUrl: s.openaiBaseUrl ?? e.OPENAI_COMPAT_BASE_URL,
     openaiModel: s.openaiModel ?? e.OPENAI_COMPAT_MODEL,
@@ -141,6 +145,20 @@ export function getEffectiveSettings(userId: string): EffectiveSettings {
     headful: s.headful ?? e.HAUNT_HEADFUL,
     mock: Boolean(e.MOCK || s.mock),
   };
+}
+
+/** The model that drives ghost steps for the chosen provider. */
+export function agentModelFor(s: EffectiveSettings): string {
+  switch (s.provider) {
+    case "mock":
+      return "scripted";
+    case "deepseek":
+      return s.deepseekModel;
+    case "openai-compatible":
+      return s.openaiModel ?? "";
+    case "gemini":
+      return s.agentModel;
+  }
 }
 
 /** Returns null when the chosen provider can run, otherwise a human-readable reason. */

@@ -23,7 +23,15 @@ export function createModelClient(s: EffectiveSettings): ModelClient | null {
         : null;
     case "deepseek":
       return s.deepseekApiKey
-        ? openAICompatibleClient({ label: "DeepSeek", baseUrl: DEEPSEEK_BASE, apiKey: s.deepseekApiKey, model: s.deepseekModel })
+        ? openAICompatibleClient({
+            label: "DeepSeek",
+            baseUrl: DEEPSEEK_BASE,
+            apiKey: s.deepseekApiKey,
+            model: s.deepseekModel,
+            reportModel: s.deepseekReportModel,
+            // Per DeepSeek's /models listing, the Flash line accepts image input; V4-Pro is text-only.
+            supportsImages: /flash/i.test(s.deepseekModel),
+          })
         : null;
     case "openai-compatible":
       return s.openaiBaseUrl && s.openaiApiKey && s.openaiModel
@@ -65,7 +73,7 @@ export async function callJson<T>(
 ): Promise<T> {
   const image = client.supportsImages ? req.image : undefined;
   const cacheKey = createHash("sha256")
-    .update([client.label, req.purpose, s.agentModel, s.reportModel, req.system, req.prompt].join("\u0000"))
+    .update([client.label, req.purpose, s.agentModel, s.reportModel, s.deepseekModel, s.deepseekReportModel, s.openaiModel ?? "", req.system, req.prompt].join("\u0000"))
     .update(image ?? "")
     .digest("hex");
 

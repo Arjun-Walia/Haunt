@@ -1,10 +1,15 @@
-import { ProviderError, type ChatRequest, type JsonRequest, type ModelClient } from "./client";
+import { jsonSchemaFor, ProviderError, type ChatRequest, type JsonRequest, type ModelClient } from "./client";
 
 interface OpenAICompatConfig {
   label: string;
   baseUrl: string;
   apiKey: string;
+  /** Model for every ghost step. */
   model: string;
+  /** Model for the report and interviews (defaults to `model`). */
+  reportModel?: string;
+  /** Send screenshots as image_url parts (vision-capable models only). */
+  supportsImages?: boolean;
 }
 
 const TIMEOUT_MS = 60_000;
@@ -16,12 +21,16 @@ function retryAfter(res: Response): number | null {
   return Number.isFinite(seconds) ? seconds * 1000 : null;
 }
 
+type UserContent = string | ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[];
+
 /**
- * DeepSeek and any OpenAI-compatible endpoint. Text-only: ghosts see the
- * numbered element list and page text, not the screenshot.
+ * DeepSeek and any OpenAI-compatible /chat/completions endpoint. Sends screenshots
+ * when the model accepts images; if the endpoint rejects an image once, the client
+ * falls back to text-only (element list + page text) for the rest of the run.
  */
 export function openAICompatibleClient(config: OpenAICompatConfig): ModelClient {
   const base = config.baseUrl.replace(/\/+$/, "");
+  let imagesEnabled = Boolean(config.supportsImages);
 
   async function post(path: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
     const timeout = AbortSignal.timeout(TIMEOUT_MS);
@@ -46,31 +55,53 @@ export function openAICompatibleClient(config: OpenAICompatConfig): ModelClient 
     return text;
   }
 
+  async function complete(req: JsonRequest<unknown>, userContent: UserContent): Promise<string> {
+    const model = req.purpose === "agent" ? config.model : (config.reportModel ?? config.model);
+    const json = await post(
+      "/chat/completions",
+      {
+        model,
+        temperature: req.purpose === "agent" ? 0.5 : 0.3,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content: `${req.system}\n\nReply with one JSON object only, no prose, matching this JSON Schema exactly (every property is required):\n${JSON.stringify(jsonSchemaFor(req.schema))}`,
+          },
+          { role: "user", content: userContent },
+        ],
+      },
+      req.signal,
+    );
+    return content(json);
+  }
+
   return {
     label: config.label,
-    supportsImages: false,
+    get supportsImages() {
+      return imagesEnabled;
+    },
 
     async jsonText(req: JsonRequest<unknown>): Promise<string> {
-      const json = await post(
-        "/chat/completions",
-        {
-          model: config.model,
-          temperature: req.purpose === "agent" ? 0.5 : 0.3,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: `${req.system}\n\nReply with one JSON object only.` },
-            { role: "user", content: req.prompt },
-          ],
-        },
-        req.signal,
-      );
-      return content(json);
+      if (!(imagesEnabled && req.image)) return complete(req, req.prompt);
+      const withImage: UserContent = [
+        { type: "text", text: req.prompt },
+        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${req.image.toString("base64")}` } },
+      ];
+      try {
+        return await complete(req, withImage);
+      } catch (err) {
+        if (!(err instanceof ProviderError) || (err.status !== 400 && err.status !== 422)) throw err;
+        imagesEnabled = false;
+        console.warn(`[${config.label}] image input rejected; continuing text-only. ${err.message}`);
+        return complete(req, req.prompt);
+      }
     },
 
     async chat(req: ChatRequest): Promise<string> {
       const json = await post(
         "/chat/completions",
-        { model: config.model, temperature: 0.8, messages: [{ role: "system", content: req.system }, ...req.messages] },
+        { model: config.reportModel ?? config.model, temperature: 0.8, messages: [{ role: "system", content: req.system }, ...req.messages] },
         req.signal,
       );
       return content(json);

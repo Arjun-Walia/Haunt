@@ -1,4 +1,11 @@
-import type { z } from "zod";
+import { z } from "zod";
+
+/** Zod → plain JSON Schema (no $schema key), for providers' structured-output hints. */
+export function jsonSchemaFor(schema: z.ZodType<unknown>): Record<string, unknown> {
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema, { target: "draft-2020-12" }) as Record<string, unknown>;
+  void _ignored;
+  return rest;
+}
 
 export type Purpose = "agent" | "report" | "chat";
 

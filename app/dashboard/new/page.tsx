@@ -25,7 +25,7 @@ export default async function NewRunPage({ searchParams }: { searchParams: Promi
       }}
       allowedOrigins={[...new Set([...settings.serverAllowedOrigins, ...settings.values.userAllowedOrigins])]}
       providerProblem={settings.providerProblem}
-      providerLabel={settings.values.provider === "mock" ? "mock brain (no API calls)" : `${settings.values.provider} · ${settings.values.agentModel}`}
+      providerLabel={settings.values.provider === "mock" ? "mock brain (no API calls)" : `${settings.values.provider} · ${settings.values.provider === "deepseek" ? settings.values.deepseekModel : settings.values.provider === "openai-compatible" ? (settings.values.openaiModel ?? "") : settings.values.agentModel}`}
     />
   );
 }

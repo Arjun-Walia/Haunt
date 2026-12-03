@@ -20,3 +20,4 @@ Open this folder (`vault/`) as an Obsidian vault. Claude logs every working sess
 - [[Decisions/ADR-003 Cache Components off]]
 - [[Decisions/ADR-004 MiroFish is ideas only]]
 - [[Decisions/ADR-005 Brand and motion direction]]
+- [[Decisions/ADR-006 DeepSeek models]]
