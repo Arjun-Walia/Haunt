@@ -137,6 +137,10 @@
   .pill-ink { background: var(--color-ink); color: var(--color-paper); }
   .pill-ghost { background: transparent; color: currentColor; border-color: color-mix(in oklab, currentColor 30%, transparent); }
   .pill-ghost:hover { background: color-mix(in oklab, currentColor 10%, transparent); }
+  /* Phones: tighter pills so the header rows fit in 375px. */
+  @media (max-width: 639px) {
+    .pill { padding: 0 13px; }
+  }
 
   /* The red dot that follows text around like a caret. */
   .dot {
