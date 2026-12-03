@@ -1,13 +1,10 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import type { ApiEnvelope } from "./api-types";
 import { HttpError } from "./session";
 
-export interface ApiEnvelope<T> {
-  success: boolean;
-  data: T | null;
-  error: string | null;
-}
+export type { ApiEnvelope } from "./api-types";
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json<ApiEnvelope<T>>({ success: true, data, error: null }, init);

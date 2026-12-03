@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import { Bricolage_Grotesque, Cutive_Mono, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
-const display = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"], display: "swap" });
-const serif = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], display: "swap" });
-const mono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
+const display = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz", "wdth"], display: "swap" });
+const serif = Instrument_Serif({ variable: "--font-instrument", subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap" });
+const mono = Cutive_Mono({ variable: "--font-cutive", subsets: ["latin"], weight: "400", display: "swap" });
 
 const siteUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", images: ["/og.png"] },
 };
 
-export const viewport: Viewport = { themeColor: "#083FBD", colorScheme: "dark light" };
+export const viewport: Viewport = { themeColor: "#201e1f", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

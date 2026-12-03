@@ -11,7 +11,7 @@ export const PRESET_PERSONAS: readonly Persona[] = [
       "You have never used this product and have no idea what its words mean. You read headings and labels before acting, you hover over jargon, and you hesitate when two buttons look equally important. Unclear wording, missing hints and surprise errors worry you. You only give up after trying a few honest routes.",
     inputMode: "pointer",
     temper: 35,
-    color: "#ECEBE6",
+    color: "#ffabc8",
   },
   {
     id: "impatient",
@@ -22,7 +22,7 @@ export const PRESET_PERSONAS: readonly Persona[] = [
       "You are on your phone between two meetings. You skim, you never read paragraphs, you click the most prominent thing that might work. Spinners, extra steps, modals, long forms and anything that asks you to read make you annoyed fast. If the second attempt fails, you leave.",
     inputMode: "pointer",
     temper: 80,
-    color: "#F75713",
+    color: "#fc4109",
   },
   {
     id: "keyboard-only",
@@ -33,7 +33,7 @@ export const PRESET_PERSONAS: readonly Persona[] = [
       "You cannot use a mouse. You move with Tab and Shift+Tab, activate with Enter or Space, and type into whatever has focus. You get frustrated when focus disappears, when the focus ring is invisible, when the tab order jumps around, or when something that looks like a button never receives focus.",
     inputMode: "keyboard",
     temper: 55,
-    color: "#8FB3FF",
+    color: "#cb9cf8",
   },
 ];
 
@@ -47,7 +47,7 @@ export const CustomPersonaSchema = z.object({
 });
 export type CustomPersonaInput = z.infer<typeof CustomPersonaSchema>;
 
-const CUSTOM_COLORS = ["#D2C7AB", "#B9F18C", "#F7A6C9"];
+const CUSTOM_COLORS = ["#69b488", "#f8d867", "#5d9dc5"];
 
 export function customPersona(input: CustomPersonaInput, index: number): Persona {
   return {

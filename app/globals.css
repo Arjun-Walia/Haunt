@@ -1,37 +1,68 @@
 @import "tailwindcss";
 
-/* ── Haunt tokens ─────────────────────────────────────────────
-   "lights on"  = the blue room (landing)
-   "after hours" = the dark room lit by the orange lamp (dashboard) */
+/* ── Haunt design system ───────────────────────────────────────
+   Matched to the reference (human-md.ai): warm ink, paper text, one red
+   dot, pink index pill, flat saturated scene walls, Bricolage Grotesque /
+   Instrument Serif / Cutive Mono, grain over everything. */
 @theme {
-  --color-wall: #083fbd;
-  --color-wall-deep: #062f8f;
-  --color-cream: #ecebe6;
-  --color-paper: #f6f4ee;
-  --color-ember: #f75713;
-  --color-lamp: #ff964e;
-  --color-sand: #d2c7ab;
-  --color-navy: #10236b;
-  --color-ink: #1b1b1f;
-  --color-night: #0c0e1a;
-  --color-dusk: #141729;
-  --color-haze: #1d2138;
-  --color-line: #2a2f4d;
-  --color-mist: #9aa0bd;
-  --color-sky: #8fb3ff;
-  --color-moss: #9ccf7a;
-  --color-alarm: #ff4d4d;
+  /* core */
+  --color-ink: #201e1f;
+  --color-ink-2: #2a2728;
+  --color-ink-3: #353133;
+  --color-paper: #f4efe8;
+  --color-accent: #fc4109;
 
-  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Code", Menlo, monospace;
+  /* scene walls */
+  --color-pink: #ffabc8;
+  --color-lilac: #cb9cf8;
+  --color-purple: #e7bfff;
+  --color-mint: #69b488;
+  --color-sky: #5d9dc5;
+  --color-cobalt: #0f3ed4;
+  --color-royal: #004edf;
+  --color-tomato: #e83729;
+  --color-ocker: #a67325;
+  --color-mustard: #c9a227;
+  --color-green: #1c3d24;
+  --color-bottle: #26512f;
+  --color-olive: #b0be77;
+  --color-lemon: #f8d867;
+  --color-floor: #dccbb0;
+
+  /* legacy aliases used across components (all point into the palette above) */
+  --color-night: #201e1f;
+  --color-dusk: #2a2728;
+  --color-haze: #353133;
+  --color-line: #433e40;
+  --color-mist: #a39c94;
+  --color-cream: #f4efe8;
+  --color-ember: #fc4109;
+  --color-wall: #0f3ed4;
+  --color-sand: #dccbb0;
+  --color-moss: #69b488;
+  --color-alarm: #e83729;
+  --color-lamp: #ff7a3d;
+  --color-navy: #0f3ed4;
+
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-instrument), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-cutive), "Cutive Mono", ui-monospace, Menlo, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --text-hero: clamp(4.5rem, 1rem + 17vw, 17rem);
-  --text-scene: clamp(2.4rem, 1rem + 5vw, 6rem);
-  --radius-pill: 999px;
+  --text-cap: clamp(22px, 2.6vw, 50px);
+  --text-head: clamp(30px, 4.6vw, 92px);
+  --text-monoscale: clamp(15px, 1.45vw, 23px);
+  --text-note: clamp(16px, 1.6vw, 30px);
+  --text-say: clamp(36px, 5vw, 100px);
+  --text-word: clamp(48px, 7vw, 140px);
+  --text-hero: clamp(84px, 14vw, 260px);
+}
+
+:root {
+  --pad: clamp(16px, 2.4vw, 40px);
+  --top: max(15vh, 112px);
 }
 
 @layer base {
@@ -40,18 +71,22 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    background: var(--color-night);
-    color: var(--color-cream);
+    background: var(--color-ink);
+    color: var(--color-paper);
     font-family: var(--font-display);
-    font-variation-settings: "wdth" 100;
+    font-weight: 300;
+    font-variation-settings: "opsz" 24;
     min-height: 100dvh;
   }
+  h1, h2, h3, h4 {
+    font-weight: 700;
+  }
   ::selection {
-    background: var(--color-ember);
-    color: var(--color-cream);
+    background: var(--color-pink);
+    color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-ember);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -62,140 +97,202 @@
 }
 
 @layer components {
-  /* The HUD pill: the one interactive shape used everywhere. */
+  /* HUD pill: 42px, 15px/700, the reference's single interactive shape. */
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    height: 2.5rem;
-    padding: 0 1.1rem;
-    border-radius: var(--radius-pill);
-    font: 600 0.9rem/1 var(--font-display);
-    letter-spacing: -0.01em;
+    gap: 0.55rem;
+    height: 42px;
+    padding: 0 17px;
+    border-radius: 999px;
+    border: 0.8px solid transparent;
+    font: 700 15px/1 var(--font-display);
+    letter-spacing: -0.15px;
+    white-space: nowrap;
     transition:
-      transform 0.35s var(--ease-spring),
-      background-color 0.2s,
-      color 0.2s,
-      box-shadow 0.25s;
+      transform 0.5s var(--ease-out-expo),
+      background-color 0.6s var(--ease-out-expo),
+      color 0.6s var(--ease-out-expo),
+      opacity 0.3s;
   }
   .pill:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
   .pill:active {
-    transform: translateY(1px) scale(0.98);
+    transform: scale(0.97);
   }
-  .pill-cream {
-    background: var(--color-cream);
-    color: var(--color-ink);
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 6px 18px -8px rgb(0 0 0 / 0.5);
+  .pill-pink { background: var(--color-pink); color: var(--color-ink); }
+  .pill-paper,
+  .pill-cream { background: var(--color-paper); color: var(--color-ink); }
+  .pill-accent,
+  .pill-ember { background: var(--color-accent); color: var(--color-paper); }
+  .pill-ink { background: var(--color-ink); color: var(--color-paper); }
+  .pill-ghost { background: transparent; color: currentColor; border-color: color-mix(in oklab, currentColor 30%, transparent); }
+  .pill-ghost:hover { background: color-mix(in oklab, currentColor 10%, transparent); }
+
+  /* The red dot that follows text around like a caret. */
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
   }
-  .pill-ember {
-    background: var(--color-ember);
-    color: var(--color-cream);
-    box-shadow: 0 8px 24px -10px var(--color-ember);
-  }
-  .pill-ghost {
-    background: rgb(236 235 230 / 0.08);
-    color: var(--color-cream);
-    box-shadow: inset 0 0 0 1px rgb(236 235 230 / 0.16);
-  }
-  .pill-ghost:hover {
-    background: rgb(236 235 230 / 0.14);
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    animation: dot-blink 1.4s steps(1) infinite;
   }
 
-  .live-dot {
-    width: 0.5rem;
-    height: 0.5rem;
+  /* Mono hint pill ("scroll ↓"). */
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 36px;
+    padding: 0 16px 1px;
     border-radius: 999px;
-    background: var(--color-ember);
-    box-shadow: 0 0 0 0 rgb(247 87 19 / 0.7);
-    animation: live-pulse 1.8s var(--ease-out-expo) infinite;
+    font: 400 12px/1 var(--font-mono);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
   .panel {
-    background: linear-gradient(180deg, rgb(29 33 56 / 0.85), rgb(20 23 41 / 0.92));
-    border: 1px solid var(--color-line);
-    border-radius: 1.25rem;
-    box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 30px 60px -40px rgb(0 0 0 / 0.8);
+    background: var(--color-ink-2);
+    border-radius: 18px;
+    border: 1px solid rgb(244 239 232 / 0.07);
+  }
+
+  /* Polaroid card, as in the index overlay. */
+  .polaroid {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-radius: 8px;
+    padding: 10px 10px 14px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 18px 40px -18px rgb(0 0 0 / 0.55);
+    transition: transform 0.6s var(--ease-out-expo), box-shadow 0.6s var(--ease-out-expo);
+  }
+  .polaroid:hover {
+    transform: rotate(0deg) translateY(-6px) scale(1.02) !important;
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.6);
+  }
+  .polaroid-num {
+    font: italic 400 34px/1 var(--font-serif);
+    color: var(--color-tomato);
+  }
+
+  /* Lined notebook paper with a red margin rule. */
+  .notebook {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    background-image:
+      linear-gradient(90deg, transparent 0 calc(var(--margin, 56px) - 1px), rgb(232 55 41 / 0.55) calc(var(--margin, 56px) - 1px) var(--margin, 56px), transparent var(--margin, 56px)),
+      repeating-linear-gradient(180deg, transparent 0 31px, rgb(32 30 31 / 0.13) 31px 32px);
+    background-position: 0 14px;
+  }
+
+  /* Pink highlighter sweep. Add .is-on to animate it in. */
+  .highlight {
+    background: linear-gradient(transparent 12%, rgb(255 171 200 / 0.9) 12% 88%, transparent 88%) no-repeat 0 0 / 0% 100%;
+    transition: background-size 0.9s var(--ease-out-expo);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .highlight.is-on,
+  .highlight-on {
+    background-size: 100% 100%;
   }
 
   .field {
     width: 100%;
-    height: 2.9rem;
-    padding: 0 1rem;
-    border-radius: 0.85rem;
-    background: rgb(12 14 26 / 0.7);
-    border: 1px solid var(--color-line);
-    color: var(--color-cream);
-    font: 500 0.95rem var(--font-display);
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--color-ink);
+    border: 1px solid rgb(244 239 232 / 0.14);
+    color: var(--color-paper);
+    font: 400 15px var(--font-display);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .field::placeholder {
-    color: rgb(154 160 189 / 0.6);
+    color: rgb(244 239 232 / 0.35);
   }
   .field:focus {
     outline: none;
-    border-color: var(--color-ember);
-    box-shadow: 0 0 0 4px rgb(247 87 19 / 0.18);
+    border-color: var(--color-pink);
+    box-shadow: 0 0 0 4px rgb(255 171 200 / 0.18);
   }
   textarea.field {
     height: auto;
-    padding: 0.8rem 1rem;
+    padding: 12px 16px;
     line-height: 1.5;
   }
+  .field-paper {
+    background: #fffaf3;
+    color: var(--color-ink);
+    border-color: rgb(32 30 31 / 0.18);
+  }
+  .field-paper::placeholder { color: rgb(32 30 31 / 0.35); }
 
   .label {
     display: block;
-    margin-bottom: 0.45rem;
-    font: 500 0.72rem var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-mist);
+    margin-bottom: 0.5rem;
+    font: 400 12px var(--font-mono);
+    letter-spacing: 0.04em;
+    color: color-mix(in oklab, currentColor 62%, transparent);
   }
 
   .log-stamp {
-    font: 500 0.75rem var(--font-mono);
-    color: var(--color-mist);
-    letter-spacing: 0.02em;
+    font: 400 13px var(--font-mono);
+    color: color-mix(in oklab, currentColor 62%, transparent);
   }
 
-  /* Film grain overlay shared by every screen. */
+  .md-h {
+    font-weight: 700;
+  }
+  .md-h::before {
+    content: attr(data-md);
+    margin-right: 0.45em;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  /* Film grain over everything, like the reference (opacity .06). */
   .grain {
     pointer-events: none;
     position: fixed;
     inset: -50%;
-    z-index: 60;
-    opacity: 0.07;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    animation: grain-shift 0.9s steps(4) infinite;
+    z-index: 80;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain-shift 0.8s steps(5) infinite;
   }
 
   .asset-slot {
     position: relative;
     display: grid;
     place-items: center;
-    border: 1.5px dashed rgb(236 235 230 / 0.45);
-    border-radius: 1rem;
-    background:
-      repeating-linear-gradient(135deg, rgb(236 235 230 / 0.05) 0 10px, transparent 10px 20px),
-      rgb(16 35 107 / 0.25);
-    color: var(--color-cream);
+    border: 1.5px dashed color-mix(in oklab, currentColor 45%, transparent);
+    border-radius: 14px;
+    background: repeating-linear-gradient(135deg, color-mix(in oklab, currentColor 7%, transparent) 0 10px, transparent 10px 20px);
     text-align: center;
     overflow: hidden;
   }
 }
 
-@keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(247 87 19 / 0.7); }
-  70% { box-shadow: 0 0 0 9px rgb(247 87 19 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(247 87 19 / 0); }
+@keyframes dot-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
 }
 
 @keyframes grain-shift {
   0% { transform: translate(0, 0); }
-  25% { transform: translate(-3%, 2%); }
-  50% { transform: translate(2%, -3%); }
-  75% { transform: translate(-1%, -2%); }
+  20% { transform: translate(-4%, 2%); }
+  40% { transform: translate(3%, -3%); }
+  60% { transform: translate(-2%, -4%); }
+  80% { transform: translate(2%, 3%); }
   100% { transform: translate(0, 0); }
 }
 
@@ -212,8 +309,18 @@
   50% { transform: translateY(-14px) rotate(1deg); }
 }
 
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -50% 0; }
+}
+
 @keyframes caret {
   50% { opacity: 0; }
+}
+
+@keyframes hint-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

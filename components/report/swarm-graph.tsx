@@ -1,0 +1,78 @@
+"use client";
+
+import { Background, BackgroundVariant, Controls, MarkerType, ReactFlow, type Edge, type Node } from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import type { StepRecord } from "@/lib/agent/types";
+
+type GhostPath = { ghostId: string; name: string; color: string; steps: StepRecord[]; status: string };
+
+function pageKey(url: string): string {
+  try {
+    const u = new URL(url);
+    return u.pathname || "/";
+  } catch {
+    return url;
+  }
+}
+
+/** Pages as nodes, ghost paths as edges, red where a ghost got stuck or left. */
+export function SwarmGraph({ paths }: { paths: GhostPath[] }) {
+  const pages: string[] = [];
+  const visits = new Map<string, number>();
+  const stuck = new Set<string>();
+  const edgeMap = new Map<string, Edge>();
+
+  for (const p of paths) {
+    const seq = p.steps.map((s) => pageKey(s.url));
+    seq.forEach((k) => {
+      if (!pages.includes(k)) pages.push(k);
+      visits.set(k, (visits.get(k) ?? 0) + 1);
+    });
+    if (p.status !== "completed" && seq.length) stuck.add(seq[seq.length - 1]);
+    for (let i = 1; i < seq.length; i += 1) {
+      if (seq[i] === seq[i - 1]) continue;
+      const id = `${p.ghostId}:${seq[i - 1]}->${seq[i]}`;
+      if (edgeMap.has(id)) continue;
+      edgeMap.set(id, {
+        id,
+        source: seq[i - 1],
+        target: seq[i],
+        animated: true,
+        label: p.name,
+        style: { stroke: p.color, strokeWidth: 2.5 },
+        labelStyle: { fill: p.color, fontFamily: "var(--font-mono)", fontSize: 11 },
+        labelBgStyle: { fill: "#0c0e1a" },
+        markerEnd: { type: MarkerType.ArrowClosed, color: p.color },
+      });
+    }
+  }
+
+  const nodes: Node[] = pages.map((k, i) => ({
+    id: k,
+    position: { x: i * 260, y: i % 2 ? 110 : 0 },
+    data: { label: `${k}  ·  ${visits.get(k)} views` },
+    style: {
+      background: stuck.has(k) ? "#ff4d4d" : "#ecebe6",
+      color: stuck.has(k) ? "#ecebe6" : "#1b1b1f",
+      border: "none",
+      borderRadius: 999,
+      fontFamily: "var(--font-mono)",
+      fontSize: 12,
+      fontWeight: 600,
+      padding: "10px 16px",
+      width: "auto",
+      boxShadow: stuck.has(k) ? "0 0 0 6px rgba(255,77,77,0.2)" : "0 10px 24px -12px rgba(0,0,0,0.8)",
+    },
+  }));
+
+  if (!nodes.length) return <p className="font-mono text-sm text-mist">No pages visited.</p>;
+
+  return (
+    <div className="h-[22rem] overflow-hidden rounded-2xl bg-night ring-1 ring-line">
+      <ReactFlow nodes={nodes} edges={[...edgeMap.values()]} fitView fitViewOptions={{ padding: 0.3 }} nodesConnectable={false} proOptions={{ hideAttribution: true }}>
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="#2a2f4d" />
+        <Controls showInteractive={false} />
+      </ReactFlow>
+    </div>
+  );
+}

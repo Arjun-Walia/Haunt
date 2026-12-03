@@ -1,0 +1,148 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import type { StoredEvent } from "@/lib/agent/events";
+import { api } from "@/lib/client-api";
+import { logStamp, shortUrl, STATUS_LABEL } from "@/lib/format";
+import type { Run } from "@/lib/runs/types";
+import { GhostTile } from "./ghost-tile";
+import { useRunStream } from "./use-run-stream";
+
+function describe(e: StoredEvent, names: Map<string, string>): string | null {
+  const who = "ghostId" in e && e.ghostId ? names.get(e.ghostId) ?? e.ghostId : "run";
+  switch (e.type) {
+    case "run_status":
+      return `run ${STATUS_LABEL[e.status] ?? e.status}${e.message ? ` · ${e.message}` : ""}`;
+    case "ghost_status":
+      return `${who} ${STATUS_LABEL[e.phase] ?? e.phase}${e.message ? ` · ${e.message}` : ""}`;
+    case "step":
+      return `${who} #${e.record.step} ${e.record.action}${e.record.target ? ` "${e.record.target}"` : ""} → ${e.record.result}`;
+    case "issue":
+      return `${who} ! [${e.issue.severity}] ${e.issue.title}`;
+    case "log":
+      return `${who} · ${e.message}`;
+    case "report_ready":
+      return "report written";
+    default:
+      return null;
+  }
+}
+
+function Elapsed({ since, isRunning }: { since: number; isRunning: boolean }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isRunning) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [isRunning]);
+  const s = Math.max(0, Math.round((now - since) / 1000));
+  return <span className="tabular-nums">{`${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`}</span>;
+}
+
+export function RunMonitor({ run }: { run: Run }) {
+  const router = useRouter();
+  const state = useRunStream(run);
+  const feedRef = useRef<HTMLOListElement>(null);
+  const [isStopping, setStopping] = useState(false);
+  const names = new Map(run.ghosts.map((g) => [g.ghostId, g.persona.name]));
+  const colors = new Map(run.ghosts.map((g) => [g.ghostId, g.persona.color]));
+  const isLive = ["queued", "running", "reporting"].includes(state.status);
+  const issueTotal = Object.values(state.ghosts).reduce((a, g) => a + g.issues.length, 0);
+
+  useEffect(() => {
+    feedRef.current?.scrollTo({ top: feedRef.current.scrollHeight, behavior: "smooth" });
+  }, [state.feed.length]);
+
+  async function handleStop() {
+    setStopping(true);
+    try {
+      await api(`/api/runs/${run.id}/stop`, { method: "POST" });
+    } catch {
+      setStopping(false);
+    }
+  }
+
+  return (
+    <div className="space-y-8">
+      <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <p className="log-stamp flex items-center gap-2">
+            {isLive && <i className="live-dot" aria-hidden />}
+            [live.log] {shortUrl(run.url)} · {run.options.viewport} · {run.options.network} · {run.options.agentModel}
+          </p>
+          <h1 className="mt-3 font-display text-[clamp(2.4rem,1.6rem+3vw,4.6rem)] font-black leading-[0.95] tracking-[-0.04em]">{run.goal}</h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <div className="panel px-5 py-3 text-right">
+            <p className="label mb-0">{STATUS_LABEL[state.status] ?? state.status}</p>
+            <p className="font-display text-2xl font-black">
+              <Elapsed since={run.createdAt} isRunning={isLive} />
+            </p>
+          </div>
+          {isLive ? (
+            <button type="button" onClick={handleStop} disabled={isStopping} className="pill h-14 bg-alarm px-6 text-base text-cream disabled:opacity-50">
+              {isStopping ? "Calling them back…" : "Stop the run"}
+            </button>
+          ) : (
+            <button type="button" onClick={() => router.push("/dashboard/new")} className="pill pill-ghost h-14 px-6">
+              New run
+            </button>
+          )}
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {state.isReportReady && (
+          <motion.div initial={{ opacity: 0, y: -16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="flex flex-col items-start justify-between gap-4 rounded-[1.4rem] bg-cream p-6 text-ink md:flex-row md:items-center">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink/60">report.md is on the table</p>
+              <p className="font-display text-3xl font-black tracking-tight">{issueTotal} problems found. Want to see the evidence?</p>
+            </div>
+            <Link href={`/dashboard/runs/${run.id}/report`} className="pill pill-ember h-12 px-6 text-base">
+              Read the report →
+            </Link>
+          </motion.div>
+        )}
+        {state.status === "failed" && (
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="alert" className="rounded-2xl border border-alarm/50 bg-alarm/10 p-5 text-cream">
+            The run failed: {state.statusMessage ?? "unknown error"}
+          </motion.p>
+        )}
+      </AnimatePresence>
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+        <section className={`grid gap-5 ${run.ghosts.length > 2 ? "md:grid-cols-2 2xl:grid-cols-3" : "md:grid-cols-2"}`}>
+          {run.ghosts.map((g, i) => (
+            <GhostTile key={g.ghostId} runId={run.id} persona={g.persona} ghost={state.ghosts[g.ghostId]} index={i} />
+          ))}
+        </section>
+
+        <aside className="panel flex max-h-[44rem] flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <p className="font-mono text-xs">live.log</p>
+            <span className={`font-mono text-[10px] ${state.isConnected ? "text-moss" : "text-mist"}`}>{state.isConnected ? "● streaming" : "○ idle"}</span>
+          </div>
+          <ol ref={feedRef} className="flex-1 space-y-1.5 overflow-y-auto p-4 font-mono text-[11.5px] leading-relaxed" aria-live="polite">
+            {state.feed.map((e) => {
+              const text = describe(e, names);
+              if (!text) return null;
+              const color = "ghostId" in e && e.ghostId ? colors.get(e.ghostId) : undefined;
+              const isIssue = e.type === "issue";
+              return (
+                <motion.li key={e.seq} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} className={`flex gap-2 ${isIssue ? "text-ember" : "text-cream/80"}`}>
+                  <span className="shrink-0 text-mist">{logStamp(e.at)}</span>
+                  {color && <i className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />}
+                  <span className="break-words">{text}</span>
+                </motion.li>
+              );
+            })}
+            {!state.feed.length && <li className="text-mist">waiting for the first footstep…</li>}
+          </ol>
+        </aside>
+      </div>
+    </div>
+  );
+}
