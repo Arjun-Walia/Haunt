@@ -55,5 +55,5 @@ Safety: ghosts only visit allowed origins (top-level navigations elsewhere are a
 ## Project notes
 
 - Build plan: [PLAN.md](PLAN.md) · Asset brief: [ASSETS.md](ASSETS.md) · Brand: [brand/README.md](brand/README.md)
-- Working log and decisions: open `vault/` as an Obsidian vault.
+- Working log, decisions and handover live in the owner's Obsidian vault (`Haunt/` folder), outside the repo.
 - Ideas (personas, simulation, report agent, interviewing agents) borrowed from MiroFish; no code copied (it is AGPL-3.0).
