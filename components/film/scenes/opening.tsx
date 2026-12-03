@@ -85,7 +85,8 @@ function Room({ t }: { t: MotionValue<number> }) {
         <Prop asset="lamp" sizes="330px" priority shadow={false} />
       </motion.div>
       <motion.div style={{ y: floorY }} className="absolute inset-x-[var(--pad)] bottom-0 z-10 h-[19vh]">
-        <blockquote className="absolute bottom-[34%] left-[17%] space-y-1 font-mono text-[clamp(11px,0.95vw,15px)] text-ink">
+        {/* Phones: the floor strip is too short for these beside the props; the same lines live on /log. */}
+        <blockquote className="absolute bottom-[34%] left-[17%] space-y-1 max-md:hidden font-mono text-[clamp(11px,0.95vw,15px)] text-ink">
           {OPEN_LINES.map((l, i) => (
             <motion.p key={l} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.2 + i * 0.13, duration: 0.8 }}>
               <span className="mr-3 text-accent">&gt;</span>
@@ -93,7 +94,7 @@ function Room({ t }: { t: MotionValue<number> }) {
             </motion.p>
           ))}
         </blockquote>
-        <div className="absolute inset-x-0 bottom-4 flex justify-between font-mono text-[11px] uppercase tracking-[0.12em] text-ink/70">
+        <div className="absolute inset-x-0 bottom-4 flex justify-between font-mono max-md:hidden text-[11px] uppercase tracking-[0.12em] text-ink/70">
           <span>haunt · ghost users for your app</span>
           <span>est. dec 2026</span>
         </div>

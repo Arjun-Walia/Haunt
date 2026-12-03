@@ -167,7 +167,7 @@ function Meter({ t }: { t: MotionValue<number> }) {
   const width = useTransform(t, [5.6, 11.4], ["0%", "100%"]);
   const color = useTransform(t, [5.6, 8.6, 11.4], ["#69b488", "#fc4109", "#e83729"]);
   return (
-    <div className="w-[min(34vw,440px)]">
+    <div className="w-[min(34vw,440px)] max-md:w-[64vw]">
       <div className="flex items-baseline justify-between font-mono text-[13px]">
         <span>tabby · frustration</span>
         <Counter t={t} range={[5.6, 11.4]} values={[8, 100]} className="font-display text-[clamp(56px,6.4vw,120px)] font-extrabold leading-none tabular-nums" />
@@ -191,7 +191,7 @@ function FrictionInner() {
       <motion.div aria-hidden style={{ opacity: light }} className="absolute left-1/2 top-[6vh] h-[80vh] w-[80vh] -translate-x-1/2">
         <motion.div initial={false} animate={lightOn ? { opacity: [0, 0.7, 0.3, 1], scale: 1 } : { opacity: 0, scale: 0.8 }} transition={{ duration: 1.1, times: [0, 0.25, 0.4, 1] }} className="h-full w-full rounded-full bg-[radial-gradient(circle,#f1e8d8_0%,#dccfb9_56%,transparent_71%)]" />
       </motion.div>
-      <Copy className="max-w-[40vw]">
+      <Copy className="max-w-[40vw] max-md:max-w-[80vw]">
         <Kicker>feel the friction</Kicker>
         <Say at={1.4} gap={1.3} phrases={["Frustration climbs,", "\none confusing moment", "\nat a time."]} className="!text-cap" />
       </Copy>
@@ -203,7 +203,7 @@ function FrictionInner() {
       <Pop at={5.2} className="absolute right-[var(--pad)] top-[34vh] z-20">
         <Meter t={t} />
       </Pop>
-      <Pop at={12} from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} className="absolute bottom-[26vh] right-[var(--pad)] z-20 max-w-[30vw] text-right">
+      <Pop at={12} from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} className="absolute bottom-[26vh] right-[var(--pad)] z-20 max-w-[30vw] text-right max-md:max-w-[60vw]">
         <p className="font-serif text-[clamp(26px,2.8vw,52px)] italic leading-tight">At a hundred, they leave. Like people do.</p>
       </Pop>
     </>
