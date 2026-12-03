@@ -1,5 +1,5 @@
 import { FilmProvider } from "@/components/film/engine";
-import { FilmHud, FilmIndex, FilmReader, ScrollHint } from "@/components/film/hud";
+import { ChapterControls, FilmHud, FilmIndex, FilmReader } from "@/components/film/hud";
 import { FrictionScene, HesitateScene, ReleaseScene } from "@/components/film/scenes/middle";
 import { HateScene, OutroScene, ReportScene, RerunScene } from "@/components/film/scenes/closing";
 import { OpenScene, WhatScene } from "@/components/film/scenes/opening";
@@ -18,7 +18,7 @@ export default async function Home() {
       <FilmHud isSignedIn={isSignedIn} />
       <FilmIndex isSignedIn={isSignedIn} />
       <FilmReader />
-      <ScrollHint />
+      <ChapterControls />
       <main>
         <OpenScene />
         <WhatScene />

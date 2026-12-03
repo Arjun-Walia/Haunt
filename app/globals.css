@@ -63,13 +63,13 @@
 :root {
   --pad: clamp(16px, 2.4vw, 40px);
   --top: max(15vh, 112px);
-  /* Viewport heights of scroll per film second (the reference uses .78 / .62). */
-  --film-rate: 0.78;
+  /* Viewport heights of scroll per film second. */
+  --film-rate: 0.15;
 }
 
 @media (max-width: 759px) {
   :root {
-    --film-rate: 0.62;
+    --film-rate: 0.14;
   }
 }
 

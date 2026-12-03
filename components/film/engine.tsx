@@ -1,22 +1,10 @@
 "use client";
 
 import Lenis from "lenis";
-import { MotionConfig, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from "motion/react";
-import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { placeScenes, RATE_DESKTOP, RATE_NARROW, SCRUB, type PlacedScene } from "@/lib/film-script";
+import { MotionConfig, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "motion/react";
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { placeScenes, type PlacedScene } from "@/lib/film-script";
 
-/* ────────────────────────────────────────────────────────────────────────────
-   The film engine. Same model as the reference:
-   - the page is one tall spacer; scroll position maps to a master time (seconds)
-   - Lenis glides the scroll (duration 1.7, expo out)
-   - the displayed time trails the scroll by a 1.1 s scrub
-   - "walls" stop the scroll until a beat (a typed line) has finished
-   ──────────────────────────────────────────────────────────────────────────── */
-
-interface Wall {
-  at: number;
-  ready: () => boolean;
-}
 
 interface FilmApi {
   time: MotionValue<number>;
@@ -28,9 +16,7 @@ interface FilmApi {
   setIndexOpen: (v: boolean) => void;
   isReaderOpen: boolean;
   setReaderOpen: (v: boolean) => void;
-  isIdle: boolean;
   seek: (t: number) => void;
-  addWall: (w: Wall) => () => void;
 }
 
 const FilmContext = createContext<FilmApi | null>(null);
@@ -48,10 +34,14 @@ export function useScene(): PlacedScene {
   return ctx;
 }
 
-const expoOut = (x: number) => Math.min(1, 1.001 - 2 ** (-10 * x));
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const BRAKE_PX = 360;
-const IDLE_MS = 1400;
+const MOTION_PREFERENCE = "(prefers-reduced-motion: reduce)";
+
+function subscribeToMotionPreference(onChange: () => void) {
+  const media = window.matchMedia(MOTION_PREFERENCE);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
 
 function scrollMax(): number {
   return Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -59,100 +49,44 @@ function scrollMax(): number {
 
 export function FilmProvider({ children }: { children: ReactNode }) {
   const { placed, total } = useMemo(() => placeScenes(), []);
-  const isReduced = Boolean(useReducedMotion());
+  const isReduced = useSyncExternalStore(
+    subscribeToMotionPreference,
+    () => window.matchMedia(MOTION_PREFERENCE).matches,
+    () => false,
+  );
   const time = useMotionValue(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isIndexOpen, setIndexOpen] = useState(false);
   const [isReaderOpen, setReaderOpen] = useState(false);
-  const [isIdle, setIdle] = useState(true);
   const lenisRef = useRef<Lenis | null>(null);
-  const walls = useRef<Wall[]>([]);
-  const seeking = useRef(false);
-  const rawRef = useRef(0);
 
-  const yOf = useCallback((t: number) => (t / total) * scrollMax(), [total]);
-
-  const wallY = useCallback((): number => {
-    if (isReduced) return Number.POSITIVE_INFINITY;
-    const now = time.get();
-    for (const w of walls.current) {
-      if (w.at < now - 0.02 || w.ready()) continue;
-      return yOf(w.at);
-    }
-    return Number.POSITIVE_INFINITY;
-  }, [isReduced, time, yOf]);
-
-  // Lenis with the reference's settings, plus the wall brake on wheel/touch input.
+  // Ease mouse-wheel input once. Touch, keyboard and scrollbar input stay native.
   useEffect(() => {
     if (isReduced) return;
     const lenis = new Lenis({
-      duration: 1.7,
-      easing: expoOut,
+      lerp: 0.18,
       smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.2,
+      wheelMultiplier: 0.85,
       autoRaf: true,
-      virtualScroll: (data) => {
-        const dy = data.deltaY;
-        if (!(dy > 0) || seeking.current) return true;
-        const wy = wallY();
-        if (wy === Number.POSITIVE_INFINITY) return true;
-        const room = wy - lenis.targetScroll;
-        const isTouch = data.event.type.includes("touch");
-        if (room > 1 && !isTouch) {
-          data.deltaY = Math.min(dy * clamp(room / BRAKE_PX, 0.25, 1), room);
-          return true;
-        }
-        if (room > dy) return true;
-        if (data.event.cancelable) data.event.preventDefault();
-        return false;
-      },
-    });
-    // Keyboard, scrollbar and touch flings can overshoot: pull back to the wall.
-    lenis.on("scroll", () => {
-      if (seeking.current) return;
-      const wy = wallY();
-      if (lenis.scroll - wy > 2) lenis.scrollTo(wy, { immediate: true, force: true });
     });
     lenisRef.current = lenis;
     return () => {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [isReduced, wallY]);
+  }, [isReduced]);
 
-  // Master clock: raw time from scroll, displayed time trails it (scrub).
+  // Follow the scroll position directly so the stage doesn't drift after input stops.
   useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    let idleTimer: ReturnType<typeof setTimeout> | undefined;
-    let lastRaw = -1;
-    rawRef.current = (window.scrollY / scrollMax()) * total;
-    time.set(rawRef.current);
-    const tau = SCRUB / 4;
-    const tick = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const raw = (window.scrollY / scrollMax()) * total;
-      rawRef.current = raw;
-      const cur = time.get();
-      const next = isReduced || seeking.current ? raw : cur + (raw - cur) * (1 - Math.exp(-dt / tau));
-      if (Math.abs(next - cur) > 1e-4) time.set(Math.abs(raw - next) < 1e-3 ? raw : next);
-      if (seeking.current && Math.abs(raw - time.get()) < 1e-3) seeking.current = false;
-      if (Math.abs(raw - lastRaw) > 1e-4) {
-        lastRaw = raw;
-        setIdle(false);
-        clearTimeout(idleTimer);
-        idleTimer = setTimeout(() => setIdle(true), IDLE_MS);
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    const sync = () => time.set(clamp(window.scrollY / scrollMax(), 0, 1) * total);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
     return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(idleTimer);
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
     };
-  }, [isReduced, time, total]);
+  }, [time, total]);
 
   useMotionValueEvent(time, "change", (t) => {
     let i = placed.length - 1;
@@ -162,29 +96,28 @@ export function FilmProvider({ children }: { children: ReactNode }) {
 
   const seek = useCallback(
     (t: number) => {
-      seeking.current = true;
-      const y = yOf(clamp(t, 0, total));
+      const next = clamp(t, 0, total);
+      const y = (next / total) * scrollMax();
       const lenis = lenisRef.current;
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
       else window.scrollTo({ top: y, behavior: "instant" });
-      time.set((y / scrollMax()) * total);
+      time.set(next);
     },
-    [time, total, yOf],
+    [time, total],
   );
 
-  const addWall = useCallback((w: Wall) => {
-    walls.current = [...walls.current, w].sort((a, b) => a.at - b.at);
-    return () => {
-      walls.current = walls.current.filter((x) => x !== w);
-    };
-  }, []);
-
   useEffect(() => {
+    if (!isIndexOpen && !isReaderOpen) return;
     const lenis = lenisRef.current;
-    if (!lenis) return;
-    if (isIndexOpen || isReaderOpen) lenis.stop();
-    else lenis.start();
-  }, [isIndexOpen, isReaderOpen]);
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    lenis?.stop();
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = overflow;
+      lenis?.start();
+    };
+  }, [isIndexOpen, isReaderOpen, isReduced]);
 
   // Dev-only handle for checking frames: window.__hauntFilm.seek(seconds).
   useEffect(() => {
@@ -206,9 +139,7 @@ export function FilmProvider({ children }: { children: ReactNode }) {
     setIndexOpen,
     isReaderOpen,
     setReaderOpen,
-    isIdle,
     seek,
-    addWall,
   };
 
   return (
@@ -265,23 +196,6 @@ export function useLocalTime(): MotionValue<number> {
   const scene = useScene();
   const { time } = useFilm();
   return useTransform(time, (t) => t - scene.start);
-}
-
-/** Registers a wall at a scene-local time; the scroll waits there until `ready()`. */
-export function useWalls(localTimes: readonly number[], isReady: (index: number) => boolean): void {
-  const scene = useScene();
-  const { addWall, isReduced } = useFilm();
-  const readyRef = useRef(isReady);
-  useEffect(() => {
-    readyRef.current = isReady;
-  });
-  const key = localTimes.join(",");
-  useEffect(() => {
-    if (isReduced) return;
-    const times = key ? key.split(",").map(Number) : [];
-    const removers = times.map((at, i) => addWall({ at: scene.start + at, ready: () => readyRef.current(i) }));
-    return () => removers.forEach((remove) => remove());
-  }, [addWall, isReduced, key, scene.start]);
 }
 
 /* ── a scene layer on the fixed stage ── */

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect } from "react";
 import { PLAIN_TEXT } from "@/lib/landing";
@@ -60,7 +61,7 @@ export function FilmHud({ isSignedIn }: { isSignedIn: boolean }) {
 
 /** Ochre field of tilted polaroids, one per chapter; the last card opens the plain-text reader. */
 export function FilmIndex({ isSignedIn }: { isSignedIn: boolean }) {
-  const { scenes, isIndexOpen, setIndexOpen, setReaderOpen, seek } = useFilm();
+  const { scenes, isReduced, isIndexOpen, setIndexOpen, setReaderOpen, seek } = useFilm();
 
   useEffect(() => {
     if (!isIndexOpen) return;
@@ -69,9 +70,9 @@ export function FilmIndex({ isSignedIn }: { isSignedIn: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [isIndexOpen, setIndexOpen]);
 
-  function go(start: number) {
+  function go(time: number) {
     setIndexOpen(false);
-    requestAnimationFrame(() => seek(start + 0.6));
+    requestAnimationFrame(() => seek(time));
   }
 
   const tilt = (i: number) => (i % 4 === 0 ? -2.6 : i % 4 === 1 ? 1.8 : i % 4 === 2 ? -1.1 : 2.4);
@@ -85,14 +86,14 @@ export function FilmIndex({ isSignedIn }: { isSignedIn: boolean }) {
           initial={{ clipPath: "inset(0 0 100% 0)" }}
           animate={{ clipPath: "inset(0 0 0% 0)" }}
           exit={{ clipPath: "inset(0 0 100% 0)" }}
-          transition={{ duration: 0.85, ease: EASE }}
+          transition={{ duration: isReduced ? 0 : 0.35, ease: EASE }}
           className="fixed inset-0 z-[55] overflow-y-auto bg-ocker px-[var(--pad)] pb-20 pt-28 text-ink"
           data-lenis-prevent
         >
           <ol className="mx-auto grid max-w-5xl grid-cols-3 gap-x-5 gap-y-7 sm:grid-cols-4 lg:grid-cols-5">
             {scenes.map((s, i) => (
-              <motion.li key={s.id} initial={{ opacity: 0, y: 70, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: tilt(i) }} transition={{ delay: 0.18 + i * 0.04, duration: 0.9, ease: EASE }}>
-                <button type="button" onClick={() => go(s.start)} className="polaroid block w-full text-left">
+              <motion.li key={s.id} initial={{ opacity: 0, y: 24, rotate: 0 }} animate={{ opacity: 1, y: 0, rotate: tilt(i) }} transition={{ delay: isReduced ? 0 : i * 0.02, duration: isReduced ? 0 : 0.35, ease: EASE }}>
+                <button type="button" onClick={() => go(s.start + s.previewAt)} className="polaroid block w-full text-left">
                   <span className="relative block aspect-square overflow-hidden rounded-[4px]" style={{ background: s.wall }}>
                     {s.art ? (
                       <Image src={s.art} alt="" fill sizes="(max-width: 640px) 45vw, 260px" className="object-contain p-3" />
@@ -107,7 +108,7 @@ export function FilmIndex({ isSignedIn }: { isSignedIn: boolean }) {
                 </button>
               </motion.li>
             ))}
-            <motion.li initial={{ opacity: 0, y: 70 }} animate={{ opacity: 1, y: 0, rotate: 2 }} transition={{ delay: 0.18 + scenes.length * 0.04, duration: 0.9, ease: EASE }}>
+            <motion.li initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0, rotate: 2 }} transition={{ delay: isReduced ? 0 : scenes.length * 0.02, duration: isReduced ? 0 : 0.35, ease: EASE }}>
               <button type="button" onClick={() => { setIndexOpen(false); setReaderOpen(true); }} className="polaroid block w-full text-left">
                 <span className="block aspect-square overflow-hidden rounded-[4px] bg-ink p-3 font-mono text-[10px] leading-[1.45] text-paper/85">{PLAIN_TEXT.slice(0, 460)}</span>
                 <span className="polaroid-num mt-3 block">#</span>
@@ -116,12 +117,12 @@ export function FilmIndex({ isSignedIn }: { isSignedIn: boolean }) {
             </motion.li>
           </ol>
           <div className="mx-auto mt-14 flex max-w-5xl flex-wrap gap-2">
-            <Link href={isSignedIn ? "/dashboard" : "/sign-up"} className="pill pill-ink">
-              {isSignedIn ? "open the dashboard" : "release the ghosts"} <i className="dot" aria-hidden />
+            <Link href="/dashboard" className="pill pill-ink">
+              Open dashboard <i className="dot" aria-hidden />
             </Link>
             {!isSignedIn && (
-              <Link href="/sign-in" className="pill pill-paper">
-                sign in
+              <Link href="/sign-up" className="pill pill-paper">
+                Create an account
               </Link>
             )}
             <Link href="/playground" className="pill pill-ghost">
@@ -157,20 +158,26 @@ export function FilmReader() {
   );
 }
 
-/** The dark "scroll" pill at the bottom, shown while the visitor is idle. */
-export function ScrollHint() {
-  const { isIdle, active, scenes, isIndexOpen } = useFilm();
-  const isEnd = active.index === scenes.length - 1;
-  const isShown = isIdle && !isEnd && !isIndexOpen;
+/** Shortcuts move between readable frames of the film. */
+export function ChapterControls() {
+  const { active, scenes, isIndexOpen, isReaderOpen, seek } = useFilm();
+  if (isIndexOpen || isReaderOpen) return null;
+
+  const previous = scenes[active.index - 1];
+  const next = scenes[active.index + 1];
+
   return (
-    <AnimatePresence>
-      {isShown && (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.5, ease: EASE }} className="pointer-events-none fixed bottom-5 left-1/2 z-[58] -translate-x-1/2">
-          <span className="hint">
-            scroll <span className="inline-block [animation:hint-bob_1.6s_ease-in-out_infinite]">⌄</span>
-          </span>
-        </motion.div>
+    <nav aria-label="Chapter navigation" className="fixed right-[var(--pad)] bottom-[max(16px,env(safe-area-inset-bottom))] z-[52] flex items-center gap-1">
+      {previous && (
+        <button type="button" className="pill pill-ink !h-11 !px-3" onClick={() => seek(previous.start + previous.previewAt)} aria-label="Previous chapter">
+          <ChevronUp size={18} aria-hidden />
+        </button>
       )}
-    </AnimatePresence>
+      {next && (
+        <button type="button" className="pill pill-ink !h-11" onClick={() => seek(next.start + next.previewAt)}>
+          Next chapter <ChevronDown size={18} aria-hidden />
+        </button>
+      )}
+    </nav>
   );
 }

@@ -4,6 +4,20 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import { authSecret, env } from "./env";
 
+const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
+function developmentOrigins(baseURL: string): string[] {
+  if (process.env.NODE_ENV !== "development") return [];
+  const url = new URL(baseURL);
+  if (!LOOPBACK_HOSTS.includes(url.hostname)) return [];
+
+  return LOOPBACK_HOSTS.filter((host) => host !== url.hostname).map((host) => {
+    const alias = new URL(url.origin);
+    alias.hostname = host;
+    return alias.origin;
+  });
+}
+
 function socialProviders() {
   const e = env();
   return {
@@ -21,6 +35,7 @@ function createAuth() {
   return betterAuth({
     appName: "Haunt",
     baseURL: e.BETTER_AUTH_URL,
+    trustedOrigins: developmentOrigins(e.BETTER_AUTH_URL),
     secret: authSecret(),
     database: db(),
     emailAndPassword: {
@@ -42,8 +57,12 @@ function createAuth() {
 
 type Auth = ReturnType<typeof createAuth>;
 const globalForAuth = globalThis as unknown as { __hauntAuth?: Auth };
+let developmentAuth: Auth | undefined;
 
 export function auth(): Auth {
+  if (process.env.NODE_ENV === "development") {
+    return (developmentAuth ??= createAuth());
+  }
   globalForAuth.__hauntAuth ??= createAuth();
   return globalForAuth.__hauntAuth;
 }
