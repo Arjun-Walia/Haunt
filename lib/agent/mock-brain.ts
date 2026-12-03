@@ -16,12 +16,29 @@ function words(text: string): string[] {
   return text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP_WORDS.has(w));
 }
 
+const CTA = /sign ?up|get (started|the)|join|subscribe|continue|next|submit|create|start/i;
+
+/** Goal-word overlap, tolerant of compounds ("newsletter" ~ "letter"). */
 function score(el: ElementInfo, goalWords: readonly string[]): number {
-  const name = el.name.toLowerCase();
-  let s = goalWords.reduce((acc, w) => acc + (name.includes(w) ? 3 : 0), 0);
-  if (/sign ?up|get started|join|subscribe|continue|next|submit|create/i.test(el.name)) s += 2;
-  if (el.role === "button") s += 1;
+  const nameWords = words(el.name);
+  const hits = goalWords.filter((w) => nameWords.some((n) => n === w || (n.length >= 4 && w.includes(n)) || (w.length >= 4 && n.includes(w))));
+  let s = hits.length * 3;
+  if (CTA.test(el.name)) s += 3;
+  if (el.role === "button" || el.fake) s += 1;
   return s;
+}
+
+/** Links that point at the page we're already on (logos, "#" anchors) never move a ghost forward. */
+function pointsHere(el: ElementInfo, url: string): boolean {
+  if (!el.href) return false;
+  if (el.href.startsWith("#")) return true;
+  try {
+    const target = new URL(el.href, url);
+    const here = new URL(url);
+    return target.pathname === here.pathname && (target.hash !== "" || target.search === here.search);
+  } catch {
+    return false;
+  }
 }
 
 function fillValue(el: ElementInfo): string {
@@ -52,10 +69,36 @@ interface MockContext {
   history: readonly StepRecord[];
 }
 
+const VAGUE_ERROR = /something went wrong|went wrong|an error occurred|oops|try again/i;
+const MAX_TRIES_PER_TARGET = 2;
+
 function pointerStep(ctx: MockContext, goalWords: readonly string[]): Decision {
   const { obs, history, persona } = ctx;
-  const tried = new Set(history.filter((h) => h.target).map((h) => `${h.url}|${h.target}`));
-  const emptyField = obs.elements.find((e) => isField(e) && !e.value && !e.disabled && !tried.has(`${obs.url}|${e.name || e.role}`));
+  const counts = new Map<string, number>();
+  for (const h of history) if (h.target) counts.set(`${h.url}|${h.target}`, (counts.get(`${h.url}|${h.target}`) ?? 0) + 1);
+  const key = (e: ElementInfo) => `${obs.url}|${e.name || e.role}`;
+  const tried = { has: (k: string) => (counts.get(k) ?? 0) >= MAX_TRIES_PER_TARGET };
+  const touched = (e: ElementInfo) => counts.has(key(e));
+
+  const last = history.at(-1);
+  const submitBounced = last?.action === "click" && last.url === obs.url;
+  const box = obs.elements.find((e) => (e.type === "checkbox" || e.role === "checkbox") && e.checked !== true && !touched(e));
+  if (submitBounced && box) {
+    const tiny = box.box.w < 24 || box.box.h < 24;
+    if (!VAGUE_ERROR.test(obs.text)) {
+      return decision({ thought: "Ah, it wants the box ticked. Fine.", action: "click", elementId: box.id, frustrationDelta: 3 });
+    }
+    return decision({
+      thought: "It just says something went wrong. Which thing? Maybe this little checkbox?",
+      action: "click",
+      elementId: box.id,
+      frustrationDelta: 14,
+      issueTitle: "Error message doesn't say what's wrong",
+      issueSeverity: "high",
+      issueDetail: `Submitting showed a generic error with no hint that "${box.name || "a checkbox"}" was required${tiny ? `, and the checkbox is only ${box.box.w}×${box.box.h}px` : ""}.`,
+    });
+  }
+  const emptyField = obs.elements.find((e) => isField(e) && !e.value && !e.disabled && !touched(e));
   if (emptyField) {
     return decision({
       thought: persona.id === "impatient" ? "Ugh, a form. Fine, fast." : `There's a field for "${emptyField.name || "something"}". I'll fill it in.`,
@@ -66,7 +109,7 @@ function pointerStep(ctx: MockContext, goalWords: readonly string[]): Decision {
     });
   }
   const options = obs.elements
-    .filter((e) => !e.disabled && !isField(e) && !isDestructiveLabel(e.name) && !tried.has(`${obs.url}|${e.name || e.role}`))
+    .filter((e) => !e.disabled && !isField(e) && !isDestructiveLabel(e.name) && !pointsHere(e, obs.url) && !tried.has(key(e)))
     .map((e) => ({ e, s: score(e, goalWords) }))
     .sort((a, b) => b.s - a.s);
   const best = options[0];
@@ -101,7 +144,7 @@ function keyboardStep(ctx: MockContext, goalWords: readonly string[]): Decision 
   const recentTabs = history.slice(-12).filter((h) => h.action === "tab").length;
   const unreachable = obs.elements.find((e) => e.fake && !e.focusable && score(e, goalWords) > 2);
 
-  if (obs.focused && !obs.focused.visibleRing && !history.some((h) => h.result.includes("focus ring"))) {
+  if (obs.focused && !obs.focused.visibleRing && !history.some((h) => h.thought.includes("where am I"))) {
     return decision({
       thought: "I pressed Tab and… where am I? I can't see what's focused.",
       action: "tab",
@@ -111,10 +154,14 @@ function keyboardStep(ctx: MockContext, goalWords: readonly string[]): Decision 
       issueDetail: `Focus is on "${obs.focused.name}" but there is no visible outline, so keyboard users lose their place.`,
     });
   }
+  if (focusedEl && focusedEl.checked === false && history.at(-1)?.action !== "space") {
+    return decision({ thought: `"${focusedEl.name}" is unticked. Space.`, action: "space", frustrationDelta: 0 });
+  }
   if (focusedEl && isField(focusedEl) && !focusedEl.value) {
     return decision({ thought: `Focus is on "${focusedEl.name}". Typing.`, action: "type", text: fillValue(focusedEl), frustrationDelta: 0 });
   }
-  if (focusedEl && score(focusedEl, goalWords) > 2 && !isDestructiveLabel(focusedEl.name)) {
+  const justPressed = history.at(-1)?.action === "enter";
+  if (focusedEl && !justPressed && score(focusedEl, goalWords) > 2 && !pointsHere(focusedEl, obs.url) && !isDestructiveLabel(focusedEl.name)) {
     return decision({ thought: `"${focusedEl.name}" is focused. Enter.`, action: "enter", frustrationDelta: -4 });
   }
   if (recentTabs >= 10 && unreachable) {

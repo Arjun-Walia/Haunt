@@ -31,6 +31,7 @@ export interface ElementInfo {
   href?: string;
   value?: string;
   disabled: boolean;
+  checked?: boolean;
   /** True for elements that look clickable but are not buttons/links/inputs (div with a click handler). */
   fake: boolean;
   focusable: boolean;

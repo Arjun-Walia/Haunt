@@ -55,6 +55,7 @@ const COLLECT_SCRIPT = `(() => {
       href: tag === 'a' ? (el.getAttribute('href') || undefined) : undefined,
       value: ('value' in el && typeof el.value === 'string' && el.type !== 'password') ? el.value.slice(0, 40) : undefined,
       disabled: Boolean(el.disabled) || el.getAttribute('aria-disabled') === 'true',
+      checked: (el.type === 'checkbox' || el.type === 'radio') ? Boolean(el.checked) : (el.getAttribute('aria-checked') === 'true' ? true : undefined),
       fake: !isNative,
       focusable: el.tabIndex >= 0 && !el.disabled,
       box: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
@@ -62,7 +63,8 @@ const COLLECT_SCRIPT = `(() => {
   }
   const a = document.activeElement;
   let focused = null;
-  if (a && a !== document.body) {
+  // nextjs-portal is the Next.js dev overlay, not part of the page under test.
+  if (a && a !== document.body && a.tagName !== 'NEXTJS-PORTAL') {
     const fs = getComputedStyle(a);
     const ring = (fs.outlineStyle !== 'none' && parseFloat(fs.outlineWidth) > 0) || (fs.boxShadow && fs.boxShadow !== 'none');
     const hid = a.getAttribute('data-haunt-id');
@@ -95,6 +97,7 @@ export function describeElements(elements: readonly ElementInfo[]): string {
       const bits = [`[${e.id}]`, e.role, e.name ? `"${e.name}"` : "(no label)"];
       if (e.type && e.role !== e.type) bits.push(`type=${e.type}`);
       if (e.value) bits.push(`value="${e.value}"`);
+      if (e.checked !== undefined) bits.push(e.checked ? "checked" : "unchecked");
       if (e.disabled) bits.push("disabled");
       if (!e.focusable) bits.push("not-focusable");
       bits.push(`${e.box.w}x${e.box.h}px`);

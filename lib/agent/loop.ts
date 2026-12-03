@@ -42,7 +42,8 @@ function temperScale(persona: Persona, delta: number): number {
 function detectorIssues(history: readonly StepRecord[], last: StepRecord, ms: number): Omit<GhostIssue, "id" | "ghostId" | "shot" | "url" | "step">[] {
   const found: Omit<GhostIssue, "id" | "ghostId" | "shot" | "url" | "step">[] = [];
   const recent = history.slice(-3);
-  if (recent.length === 3 && recent.every((h) => h.url === last.url && h.action === last.action && h.target === last.target)) {
+  const repeatable = ["tab", "shift_tab", "scroll_down", "scroll_up", "wait"].includes(last.action);
+  if (!repeatable && recent.length === 3 && recent.every((h) => h.url === last.url && h.action === last.action && h.target === last.target)) {
     found.push({ title: "Ghost went in circles", severity: "medium", detail: `Repeated "${last.action}${last.target ? ` ${last.target}` : ""}" three times on the same page without progress.`, source: "detector" });
   }
   const failures = history.slice(-2);
