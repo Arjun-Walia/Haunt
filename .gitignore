@@ -4,12 +4,12 @@ out/
 dist/
 .env
 .env*.local
-runs/
+/runs/
 *.log
 .DS_Store
 Thumbs.db
 __pycache__/
-data/
+/data/
 next-env.d.ts
 *.tsbuildinfo
 .vercel
