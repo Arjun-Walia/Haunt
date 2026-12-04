@@ -98,6 +98,12 @@ export interface SettingsView {
   providerProblem: string | null;
 }
 
+/** The settings that may be shown in the browser: everything except raw keys and the merged allowlist. */
+export function withoutSecrets(eff: EffectiveSettings): SettingsView["values"] {
+  const hidden = new Set<string>([...SECRET_FIELDS, "allowedOrigins"]);
+  return Object.fromEntries(Object.entries(eff).filter(([key]) => !hidden.has(key))) as SettingsView["values"];
+}
+
 async function readStored(userId: string): Promise<StoredSettings> {
   const [row] = await query<{ payload: string }>("SELECT payload FROM user_settings WHERE user_id = $1", [userId]);
   if (!row) return {};
@@ -186,7 +192,7 @@ export async function getSettingsView(userId: string): Promise<SettingsView> {
     const source: Source = stored[field] ? "you" : value ? "server" : "none";
     return { masked: maskSecret(value), source };
   };
-  const { geminiApiKey: _g, deepseekApiKey: _d, openaiApiKey: _o, allowedOrigins: _a, ...values } = eff;
+  const values = withoutSecrets(eff);
   const problem = providerProblem(eff);
   return {
     values,

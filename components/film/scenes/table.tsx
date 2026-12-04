@@ -28,7 +28,7 @@ function Seat({ i }: { i: number }) {
       >
         {g.line}
       </motion.p>
-      <motion.div initial={false} animate={up ? { y: "0%", opacity: 1 } : { y: "70%", opacity: 0 }} transition={up ? SPRING : { duration: 0.3 }} className="w-[min(25vw,330px)]">
+      <motion.div initial={false} animate={up ? { y: "0%", opacity: 1 } : { y: "70%", opacity: 0 }} transition={up ? SPRING : { duration: 0.3 }} className="w-[min(25vw,330px)] max-md:-mx-[3vw] max-md:w-[38vw]">
         <div className="[animation:idle-sway_5s_ease-in-out_infinite]" style={{ animationDelay: `${i * -1.3}s` }}>
           <Prop asset={g.asset} sizes="330px" shadow={false} />
         </div>
@@ -41,8 +41,8 @@ function Tent({ i }: { i: number }) {
   const g = TABLE[i];
   const on = useBeat(5 + i * 0.55);
   return (
-    <motion.div initial={false} animate={on ? { rotateX: 0, opacity: 1 } : { rotateX: 90, opacity: 0 }} transition={{ duration: 0.7, ease: EASE }} className="origin-bottom rounded-[3px] bg-paper px-4 py-2 text-center font-mono text-[12px] text-ink shadow-[0_12px_20px_-12px_rgba(0,0,0,0.4)]">
-      {g.name} <span className="opacity-50">· {g.role}</span>
+    <motion.div initial={false} animate={on ? { rotateX: 0, opacity: 1 } : { rotateX: 90, opacity: 0 }} transition={{ duration: 0.7, ease: EASE }} className="origin-bottom rounded-[3px] bg-paper px-4 py-2 text-center font-mono text-[12px] text-ink shadow-[0_12px_20px_-12px_rgba(0,0,0,0.4)] max-md:px-2.5">
+      {g.name} <span className="opacity-50 max-md:hidden">· {g.role}</span>
     </motion.div>
   );
 }
@@ -100,12 +100,12 @@ function DoorInner() {
   return (
     <>
       <Floor color="#ffabc8" height="28vh" />
-      <Copy className="max-w-[56vw]">
+      <Copy className="max-w-[56vw] max-md:max-w-none">
         <Kicker>give them a door</Kicker>
         <Say at={0.4} gap={1.2} serif={["own."]} phrases={["A door you own.", "\nGhosts never wander", "past it."]} className="!text-cap" />
         <AllowList />
       </Copy>
-      <motion.div style={{ scale }} className="absolute bottom-[17vh] left-[68%] w-[min(22vw,320px)] -translate-x-1/2 origin-bottom">
+      <motion.div style={{ scale }} className="absolute bottom-[17vh] left-[68%] w-[min(22vw,320px)] -translate-x-1/2 origin-bottom max-md:bottom-[13vh] max-md:left-1/2 max-md:w-[50vw]">
         <Pop at={0.2} from={{ opacity: 0, y: 120 }} to={{ opacity: 1, y: 0 }} transition={SPRING}>
           <Prop asset="door" sizes="320px" />
         </Pop>
@@ -131,23 +131,23 @@ export function ErrandScene() {
   return (
     <FilmScene id="errand">
       <Floor color="#26512f" height="22vh" />
-      <Copy className="max-w-[52vw]">
+      <Copy className="max-w-[52vw] max-md:max-w-none">
         <Kicker>give them an errand</Kicker>
         <Say at={0.5} gap={1.3} serif={["person"]} phrases={["One sentence,", "the way a person", "would say it."]} className="!text-cap" />
         <div className="mt-8 flex flex-wrap gap-2">
           {OTHER_ERRANDS.map((e, i) => (
             <Pop key={e} at={7 + i * 0.6} from={{ opacity: 0, y: 24, rotate: -4 }} to={{ opacity: 1, y: 0, rotate: i % 2 ? 1.5 : -1.5 }}>
-              <span className="pill pill-ghost font-serif !text-[20px] !font-normal italic">“{e}”</span>
+              <span className="pill pill-ghost font-serif !text-[20px] !font-normal italic max-md:!h-9 max-md:!text-[16px]">“{e}”</span>
             </Pop>
           ))}
         </div>
       </Copy>
-      <div className="absolute bottom-[12vh] right-[10vw] w-[min(30vw,430px)]">
+      <div className="absolute bottom-[12vh] right-[10vw] w-[min(30vw,430px)] max-md:bottom-[10vh] max-md:right-[18vw] max-md:w-[64vw]">
         <Pop at={0.1} from={{ opacity: 0, y: 140 }} to={{ opacity: 1, y: 0 }} transition={SPRING}>
           <div className="relative">
             <Prop asset="errand" sizes="430px" />
             {/* Handwriting on the blank note the ghost is holding. */}
-            <div className="absolute left-[24%] right-[24%] top-[54%] text-center font-serif text-[clamp(15px,1.7vw,30px)] italic leading-[1.15] text-ink">
+            <div className="absolute left-[24%] right-[24%] top-[54%] text-center font-serif text-[clamp(15px,1.7vw,30px)] italic leading-[1.15] text-ink max-md:text-[14px]">
               <TypeOn at={3.8} text="Subscribe to the newsletter." speed={55} caret={false} />
             </div>
           </div>

@@ -152,6 +152,8 @@ export function ReportView({ run, steps, hasStamp }: Props) {
             className="fixed inset-0 z-[70] grid place-items-center bg-ink/92 p-6"
           >
             <motion.figure initial={{ scale: 0.94, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.96 }} className="max-w-5xl">
+              {/* Authenticated screenshot at its natural size; Next's image optimiser cannot fetch it. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={lightbox.src} alt={lightbox.caption} className="max-h-[80vh] bg-paper p-2" />
               <figcaption className="mt-3 text-center font-mono text-[13px] opacity-70">{lightbox.caption} · click or Esc to close</figcaption>
             </motion.figure>

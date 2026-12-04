@@ -66,6 +66,8 @@ export function IssueCard({ issue, rank, runId, names, colors, onOpenShot }: Pro
           const caption = `${names.get(ev.ghostId) ?? ev.ghostId}, step ${ev.step}`;
           return (
             <button key={`${ev.ghostId}-${ev.step}`} type="button" onClick={() => onOpenShot(src, caption)} className="polaroid group relative !p-1.5 !pb-6" style={{ transform: `rotate(${ev.step % 2 ? 1.5 : -1.5}deg)` }}>
+              {/* Screenshots sit behind the signed-in user's cookie, which Next's image optimiser does not forward. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Evidence: ${caption}`} className="aspect-[16/10] w-full object-cover object-top transition duration-500 group-hover:scale-105" loading="lazy" />
               <span className="absolute inset-x-0 bottom-1 px-2 text-left font-mono text-[10px]">{caption}</span>
             </button>

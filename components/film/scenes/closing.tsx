@@ -19,21 +19,21 @@ export function ReportScene() {
   return (
     <FilmScene id="report">
       <Floor color="#26512f" height="20vh" />
-      <Copy className="max-w-[60vw]">
+      <Copy className="max-w-[60vw] max-md:max-w-none">
         <Kicker>read the report</Kicker>
         <Say at={0.5} gap={1.3} serif={["happened."]} phrases={["Every snag, ranked,", "with the screenshot", "where it happened."]} className="!text-cap" />
       </Copy>
-      <div className="absolute inset-x-[var(--pad)] top-[38vh] z-10 grid max-w-4xl gap-5 md:grid-cols-3">
+      <div className="absolute inset-x-[var(--pad)] top-[38vh] z-10 grid max-w-4xl gap-5 md:grid-cols-3 max-md:top-[34vh] max-md:gap-3">
         {ISSUES.map((issue, i) => (
           <Pop key={issue.title} at={4.8 + i * 0.55} from={{ opacity: 0, y: "-90vh", rotate: i % 2 ? 12 : -12 }} to={{ opacity: 1, y: 0, rotate: i % 2 ? 1.6 : -1.6 }} transition={{ type: "spring", stiffness: 120, damping: 15 }}>
             <div className="polaroid">
-              <span className="relative block aspect-[16/10] overflow-hidden rounded-[3px] bg-[#fbf7ee] p-3">
+              <span className="relative block aspect-[16/10] overflow-hidden rounded-[3px] bg-[#fbf7ee] p-3 max-md:hidden">
                 <i className="block h-2 w-1/3 rounded bg-ink/15" />
                 <i className="mt-2 block h-4 w-3/4 rounded bg-ink/80" />
                 <i className="mt-3 block h-5 w-1/2 rounded-full" style={{ background: i === 0 ? "#c2410c" : "rgba(32,30,31,.15)" }} />
                 <span className="absolute bottom-2 right-2 font-mono text-[10px] opacity-50">step {7 + i * 2}.jpg</span>
               </span>
-              <span className="mt-3 inline-block rounded-full px-2 py-0.5 font-mono text-[11px] text-paper" style={{ background: issue.c }}>
+              <span className="mt-3 inline-block rounded-full px-2 py-0.5 font-mono text-[11px] text-paper max-md:mt-0" style={{ background: issue.c }}>
                 {issue.sev}
               </span>
               <span className="mt-2 block text-[15px] font-bold leading-tight">{issue.title}</span>
@@ -42,7 +42,7 @@ export function ReportScene() {
           </Pop>
         ))}
       </div>
-      <div className="absolute right-[6vw] top-[16vh] z-20 w-[min(15vw,210px)]">
+      <div className="absolute right-[6vw] top-[16vh] z-20 w-[min(15vw,210px)] max-md:bottom-[13vh] max-md:right-[3vw] max-md:top-auto max-md:w-[34vw]">
         <Pop at={7.6} from={{ opacity: 0, scale: 2.6, rotate: -30 }} to={{ opacity: 1, scale: 1, rotate: -12 }} transition={{ type: "spring", stiffness: 420, damping: 14 }}>
           <Prop asset="reportStamp" sizes="210px" shadow={false} />
         </Pop>
@@ -77,7 +77,7 @@ function RerunInner() {
           <Counter t={t} range={[4.2, 8.8]} values={[74, 12]} className="font-display text-[clamp(72px,10vw,190px)] font-extrabold leading-none tracking-[-0.045em] tabular-nums" />
         </div>
       </Pop>
-      <div className="absolute bottom-[15vh] right-[12vw] w-[min(13vw,190px)] origin-bottom-left">
+      <div className="absolute bottom-[15vh] right-[12vw] w-[min(13vw,190px)] origin-bottom-left max-md:bottom-[17vh] max-md:right-[8vw] max-md:w-[30vw]">
         <Pop at={1.4} from={{ opacity: 0, y: 200 }} to={{ opacity: 1, y: 0 }} transition={SPRING}>
           <div className="origin-left [animation:flag-wave_2.6s_ease-in-out_infinite]">
             <Prop asset="flag" sizes="190px" />
@@ -102,7 +102,7 @@ function Line({ text, at }: { text: string; at: number }) {
   const on = useBeat(at);
   const marked = useBeat(at + 0.35);
   return (
-    <motion.li initial={false} animate={on ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }} transition={{ duration: 0.5, ease: EASE }} className="h-8 leading-8">
+    <motion.li initial={false} animate={on ? { opacity: 1, x: 0 } : { opacity: 0, x: -16 }} transition={{ duration: 0.5, ease: EASE }} className="min-h-8 leading-8">
       <span className={`highlight ${marked ? "is-on" : ""}`}>{text}</span>
     </motion.li>
   );
@@ -157,10 +157,10 @@ function OutroInner({ isSignedIn }: { isSignedIn: boolean }) {
           — the ghosts.
         </motion.p>
       </Copy>
-      <motion.div style={{ x: peek }} className="absolute bottom-0 right-[3vw] w-[min(26vw,380px)]">
+      <motion.div style={{ x: peek }} className="absolute bottom-0 right-[3vw] w-[min(26vw,380px)] max-md:right-[-2vw] max-md:w-[46vw]">
         <Prop asset="authDoor" sizes="380px" shadow={false} />
       </motion.div>
-      <Pop at={6} className="absolute bottom-[8vh] left-[var(--pad)] z-20 flex flex-wrap items-center gap-2">
+      <Pop at={6} className="absolute bottom-[8vh] left-[var(--pad)] z-20 flex flex-wrap items-center gap-2 max-md:max-w-[52vw] max-md:flex-col max-md:items-start">
         <Link href={isSignedIn ? "/dashboard/new" : "/sign-up"} className="pill pill-pink">
           release the ghosts <i className="dot" aria-hidden />
         </Link>
@@ -171,7 +171,7 @@ function OutroInner({ isSignedIn }: { isSignedIn: boolean }) {
           the demo target ↗
         </Link>
       </Pop>
-      <p className="absolute bottom-3 left-[var(--pad)] font-mono text-[11px] uppercase tracking-[0.12em] opacity-50">haunt · ghosts use dummy data and never pay or delete</p>
+      <p className="absolute bottom-3 left-[var(--pad)] font-mono text-[11px] uppercase tracking-[0.12em] opacity-50 max-md:hidden">haunt · ghosts use dummy data and never pay or delete</p>
     </>
   );
 }
