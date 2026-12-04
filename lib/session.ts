@@ -1,4 +1,5 @@
 import "server-only";
+import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth";
@@ -14,6 +15,8 @@ export interface SessionUser {
 export async function getUser(): Promise<SessionUser | null> {
   // headers() first: it marks the page dynamic before auth() needs the database.
   const requestHeaders = await headers();
+  // No cookie, no session: signed-out visitors never cost a database round-trip.
+  if (!getSessionCookie(requestHeaders, { cookiePrefix: "haunt" })) return null;
   const session = await auth().api.getSession({ headers: requestHeaders });
   if (!session) return null;
   const { id, name, email, image } = session.user;

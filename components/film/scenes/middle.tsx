@@ -188,7 +188,7 @@ function FrictionInner() {
   return (
     <>
       <Floor color="#ffabc8" height="20vh" />
-      <motion.div aria-hidden style={{ opacity: light }} className="absolute left-1/2 top-[6vh] h-[80vh] w-[80vh] -translate-x-1/2">
+      <motion.div aria-hidden style={{ opacity: light }} className="absolute left-1/2 top-[6vh] h-[80vh] w-[80vh] -translate-x-1/2 max-md:top-[50vh] max-md:h-[100vw] max-md:w-[100vw]">
         <motion.div initial={false} animate={lightOn ? { opacity: [0, 0.7, 0.3, 1], scale: 1 } : { opacity: 0, scale: 0.8 }} transition={{ duration: 1.1, times: [0, 0.25, 0.4, 1] }} className="h-full w-full rounded-full bg-[radial-gradient(circle,#f1e8d8_0%,#dccfb9_56%,transparent_71%)]" />
       </motion.div>
       <Copy className="max-w-[40vw] max-md:max-w-[80vw]">
@@ -200,10 +200,10 @@ function FrictionInner() {
           <Prop asset="spotlight" sizes="270px" />
         </Pop>
       </motion.div>
-      <Pop at={5.2} className="absolute right-[var(--pad)] top-[34vh] z-20">
+      <Pop at={5.2} className="absolute right-[var(--pad)] top-[34vh] z-20 max-md:top-[28vh]">
         <Meter t={t} />
       </Pop>
-      <Pop at={12} from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} className="absolute bottom-[26vh] right-[var(--pad)] z-20 max-w-[30vw] text-right max-md:bottom-auto max-md:top-[47vh] max-md:max-w-[70vw]">
+      <Pop at={12} from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} className="absolute bottom-[26vh] right-[var(--pad)] z-20 max-w-[30vw] text-right max-md:bottom-auto max-md:top-[41vh] max-md:max-w-[70vw]">
         <p className="font-serif text-[clamp(26px,2.8vw,52px)] italic leading-tight">At a hundred, they leave. Like people do.</p>
       </Pop>
     </>
