@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -55,7 +56,7 @@ export function DashboardHud({ user }: Props) {
     <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-3 bg-gradient-to-b from-ink via-ink/80 to-transparent px-[var(--pad)] pb-6 pt-4">
       <div className="flex items-center gap-2">
         <Link href="/" aria-label="Haunt home" className="block h-14 w-14 transition-transform duration-700 [transition-timing-function:var(--ease-out-expo)] hover:-rotate-[8deg] hover:scale-105">
-          <img src="/assets/brand/haunt-mark.svg" alt="" width={56} height={56} className="h-full w-full" />
+          <Image src="/assets/brand/haunt-mark.svg" alt="" width={56} height={56} className="h-full w-full" priority />
         </Link>
         <Link href="/dashboard" className="pill">
           haunt.log <i className="dot" aria-hidden />
@@ -83,7 +84,13 @@ export function DashboardHud({ user }: Props) {
           <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={isMenuOpen} aria-haspopup="menu" className="pill pill-paper pr-1.5">
             <span className="hidden max-w-[9rem] truncate lg:inline">{user.name || user.email}</span>
             <span className="grid h-[30px] w-[30px] place-items-center overflow-hidden rounded-full bg-lilac text-[13px] font-extrabold text-ink">
-              {user.image ? <img src={user.image} alt="" className="h-full w-full object-cover" /> : (user.name || user.email).slice(0, 1).toUpperCase()}
+              {user.image ? (
+                // OAuth avatars come from whichever host the provider uses, so they skip Next's image optimiser.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.image} alt="" className="h-full w-full object-cover" />
+              ) : (
+                (user.name || user.email).slice(0, 1).toUpperCase()
+              )}
             </span>
           </button>
           <AnimatePresence>

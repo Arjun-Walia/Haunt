@@ -31,7 +31,7 @@ function BigWord({ word, at }: { word: string; at: number }) {
 function MiniScreen({ i, t }: { i: number; t: MotionValue<number> }) {
   const s = SCREENS[i];
   return (
-    <Pop at={9 + i * 0.5} from={{ opacity: 0, y: 60, rotate: 0 }} to={{ opacity: 1, y: 0, rotate: i === 1 ? 1.2 : -1.2 }} transition={SPRING} className="w-[min(22vw,300px)]">
+    <Pop at={9 + i * 0.5} from={{ opacity: 0, y: 60, rotate: 0 }} to={{ opacity: 1, y: 0, rotate: i === 1 ? 1.2 : -1.2 }} transition={SPRING} className="w-[min(22vw,300px)] max-md:-mx-[7vw] max-md:w-[44vw]">
       <div className="polaroid !p-2">
         <div className="flex items-center gap-1.5 pb-1.5">
           <i className="h-2 w-2 rounded-full bg-tomato" />
@@ -76,7 +76,7 @@ function ReleaseInner() {
           <motion.path key={tr.c} d={tr.d} fill="none" stroke={tr.c} strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" style={{ pathLength: draw, opacity: swarmOut }} />
         ))}
       </svg>
-      <motion.div style={{ x, y, opacity: swarmOut }} className="absolute bottom-[14vh] left-1/2 w-[min(48vw,700px)] -translate-x-1/2">
+      <motion.div style={{ x, y, opacity: swarmOut }} className="absolute bottom-[14vh] left-1/2 w-[min(48vw,700px)] -translate-x-1/2 max-md:bottom-[30vh] max-md:w-[92vw]">
         <Prop asset="swarm" sizes="700px" shadow={false} />
       </motion.div>
       <p className="absolute inset-x-[var(--pad)] top-[44vh] z-10 text-word font-normal leading-none tracking-[-0.045em]" aria-label="Every. Step. Watched.">
@@ -112,8 +112,8 @@ function WanderingCursor({ t }: { t: MotionValue<number> }) {
       width="34"
       height="34"
       viewBox="0 0 24 24"
-      className="absolute left-0 top-0 z-30 drop-shadow-[0_4px_5px_rgba(0,0,0,0.35)]"
-      style={{ offsetPath: "path('M 180 620 C 420 420, 620 720, 820 520 S 1100 380, 1020 640 S 860 700, 1080 600')", offsetDistance: offset, offsetRotate: "0deg", opacity }}
+      className="cursor-wander absolute left-0 top-0 z-30 drop-shadow-[0_4px_5px_rgba(0,0,0,0.35)]"
+      style={{ offsetDistance: offset, opacity }}
     >
       <path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.6 L11 13.5 L18 13.5 Z" fill="#f4efe8" stroke="#201e1f" strokeWidth="1.4" strokeLinejoin="round" />
     </motion.svg>
@@ -130,21 +130,21 @@ function HesitateInner() {
   return (
     <>
       <Floor color="#e83729" height="22vh" />
-      <Copy className="max-w-[58vw]">
+      <Copy className="max-w-[58vw] max-md:max-w-none">
         <Kicker>watch them hesitate</Kicker>
         <Say at={0.4} gap={1.3} serif={["honest"]} phrases={["The pause before a click", "\nis the most honest data", "you will ever get."]} className="!text-cap" />
       </Copy>
       <Thoughts
-        className="absolute left-[var(--pad)] top-[52vh] z-20"
+        className="absolute left-[var(--pad)] top-[52vh] z-20 max-md:top-[38vh] max-md:max-w-[80vw]"
         lines={[
           { at: 5.2, text: "“Is this the button?”" },
           { at: 7.2, text: "“It looks like a button.”" },
           { at: 9.2, text: "“…it is not a button.”" },
         ]}
       />
-      <div className="absolute bottom-[12vh] right-[8vw] w-[min(30vw,440px)]">
+      <div className="absolute bottom-[12vh] right-[8vw] w-[min(30vw,440px)] max-md:bottom-[9vh] max-md:right-[-4vw] max-md:w-[62vw]">
         <Pop at={0.2} from={{ opacity: 0, y: 140 }} to={{ opacity: 1, y: 0 }} transition={SPRING}>
-          <Prop asset="hover" sizes="440px" />
+          <Prop asset="hover" sizes="(max-width: 767px) 62vw, 440px" />
         </Pop>
       </div>
       <WanderingCursor t={t} />
@@ -195,7 +195,7 @@ function FrictionInner() {
         <Kicker>feel the friction</Kicker>
         <Say at={1.4} gap={1.3} phrases={["Frustration climbs,", "\none confusing moment", "\nat a time."]} className="!text-cap" />
       </Copy>
-      <motion.div style={{ x: walk, opacity: ghostFade }} className="absolute bottom-[13vh] left-1/2 w-[min(19vw,270px)] -translate-x-1/2">
+      <motion.div style={{ x: walk, opacity: ghostFade }} className="absolute bottom-[13vh] left-1/2 w-[min(19vw,270px)] -translate-x-1/2 max-md:bottom-[11vh] max-md:w-[40vw]">
         <Pop at={0.8} from={{ opacity: 0, y: 60 }} to={{ opacity: 1, y: 0 }} transition={SPRING}>
           <Prop asset="spotlight" sizes="270px" />
         </Pop>
@@ -203,7 +203,7 @@ function FrictionInner() {
       <Pop at={5.2} className="absolute right-[var(--pad)] top-[34vh] z-20">
         <Meter t={t} />
       </Pop>
-      <Pop at={12} from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} className="absolute bottom-[26vh] right-[var(--pad)] z-20 max-w-[30vw] text-right max-md:max-w-[60vw]">
+      <Pop at={12} from={{ opacity: 0, y: 20 }} to={{ opacity: 1, y: 0 }} className="absolute bottom-[26vh] right-[var(--pad)] z-20 max-w-[30vw] text-right max-md:bottom-auto max-md:top-[47vh] max-md:max-w-[70vw]">
         <p className="font-serif text-[clamp(26px,2.8vw,52px)] italic leading-tight">At a hundred, they leave. Like people do.</p>
       </Pop>
     </>

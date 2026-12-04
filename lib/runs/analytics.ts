@@ -154,7 +154,9 @@ function personaStats(runs: Run[]): PersonaStat[] {
 }
 
 function recurring(runs: Run[]): RecurringIssue[] {
-  const map = new Map<string, RecurringIssue & { runIds: Set<string> }>();
+  const map = new Map<string, RecurringIssue>();
+  // Which runs each problem appeared in, kept apart so the result needs no clean-up.
+  const seenIn = new Map<string, Set<string>>();
   for (const r of runs) {
     const names = new Map(r.ghosts.map((g) => [g.ghostId, g.persona.name]));
     for (const issue of r.report?.issues ?? []) {
@@ -162,18 +164,20 @@ function recurring(runs: Run[]): RecurringIssue[] {
       const prev = map.get(key);
       const ghosts = issue.ghosts.map((g) => names.get(g) ?? g);
       if (!prev) {
-        map.set(key, { title: issue.title, severity: issue.severity, runs: 1, ghosts, lastRunId: r.id, lastAt: r.createdAt, runIds: new Set([r.id]) });
+        map.set(key, { title: issue.title, severity: issue.severity, runs: 1, ghosts, lastRunId: r.id, lastAt: r.createdAt });
+        seenIn.set(key, new Set([r.id]));
         continue;
       }
-      prev.runIds.add(r.id);
-      prev.runs = prev.runIds.size;
+      const runIds = seenIn.get(key) ?? new Set<string>();
+      runIds.add(r.id);
+      seenIn.set(key, runIds);
+      prev.runs = runIds.size;
       prev.ghosts = [...new Set([...prev.ghosts, ...ghosts])];
       if (SEVERITY_RANK[issue.severity] > SEVERITY_RANK[prev.severity]) prev.severity = issue.severity;
       if (r.createdAt > prev.lastAt) Object.assign(prev, { lastRunId: r.id, lastAt: r.createdAt });
     }
   }
   return [...map.values()]
-    .map(({ runIds: _r, ...rest }) => rest)
     .sort((a, b) => b.runs - a.runs || SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity])
     .slice(0, 6);
 }

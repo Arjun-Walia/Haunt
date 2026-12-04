@@ -379,3 +379,15 @@
   0%, 100% { transform: translateY(0) rotate(-0.6deg); }
   50% { transform: translateY(-6px) rotate(0.6deg); }
 }
+
+/* Hesitate scene: the cursor's route ends on the red button; phones get a route sized to their layout. */
+.cursor-wander {
+  offset-path: path("M 180 620 C 420 420, 620 720, 820 520 S 1100 380, 1020 640 S 860 700, 1080 600");
+  offset-rotate: 0deg;
+}
+
+@media (max-width: 767px) {
+  .cursor-wander {
+    offset-path: path("M 40 600 C 110 500, 190 660, 250 590 S 350 520, 330 650 S 290 720, 345 700");
+  }
+}

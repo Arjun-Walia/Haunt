@@ -73,15 +73,15 @@ function Room({ t }: { t: MotionValue<number> }) {
       <motion.div style={{ y: floorY }} className="absolute inset-x-0 bottom-0 h-[19vh]">
         <Floor color="#dccbb0" height="100%" />
       </motion.div>
-      <motion.div style={{ y: plantY }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 1.3, ease: EASE }} className="absolute bottom-[10vh] left-[4vw] w-[min(17vw,250px)]">
+      <motion.div style={{ y: plantY }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 1.3, ease: EASE }} className="absolute bottom-[10vh] left-[4vw] w-[min(17vw,250px)] max-md:bottom-[13vh] max-md:left-[-7vw] max-md:w-[36vw]">
         <Prop asset="planter" sizes="250px" priority />
       </motion.div>
-      <motion.div style={{ y: ghostY }} className="absolute bottom-[7vh] left-[64%] w-[min(24vw,390px)] -translate-x-1/2">
+      <motion.div style={{ y: ghostY }} className="absolute bottom-[7vh] left-[64%] w-[min(24vw,390px)] -translate-x-1/2 max-md:left-1/2 max-md:w-[60vw]">
         <motion.div initial={{ opacity: 0, y: 70 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 1.4, ease: EASE }}>
           <Prop asset="heroGhost" sizes="400px" priority />
         </motion.div>
       </motion.div>
-      <motion.div style={{ y: lampY }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 1.4 }} className="absolute bottom-[9vh] right-[2.5vw] w-[min(21vw,330px)]">
+      <motion.div style={{ y: lampY }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9, duration: 1.4 }} className="absolute bottom-[9vh] right-[2.5vw] w-[min(21vw,330px)] max-md:bottom-[12vh] max-md:right-[-14vw] max-md:w-[44vw]">
         <Prop asset="lamp" sizes="330px" priority shadow={false} />
       </motion.div>
       <motion.div style={{ y: floorY }} className="absolute inset-x-[var(--pad)] bottom-0 z-10 h-[19vh]">
@@ -162,7 +162,7 @@ function GhostWord({ t }: { t: MotionValue<number> }) {
           ref={wordRef}
           style={{ scale, transformOrigin: origin }}
           aria-hidden
-          className="ghost-word block whitespace-nowrap font-display text-[clamp(120px,31vw,620px)] font-extrabold leading-[0.8] tracking-[-0.06em] will-change-transform"
+          className="ghost-word block whitespace-nowrap font-display text-[clamp(96px,31vw,620px)] font-extrabold leading-[0.8] tracking-[-0.06em] will-change-transform max-md:text-[29vw]"
         >
           g<span ref={hRef}>h</span>osts
         </motion.span>

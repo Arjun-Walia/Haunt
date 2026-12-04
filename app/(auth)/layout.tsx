@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AssetSlot } from "@/components/ui/asset-slot";
@@ -12,7 +13,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[20%] bg-floor" />
         <div aria-hidden className="absolute -right-24 top-24 h-[30rem] w-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,140,0.35),transparent_65%)] [animation:lamp-flicker_7s_infinite]" />
         <Link href="/" className="pill relative z-10 w-fit text-paper">
-          <img src="/assets/brand/haunt-mark.svg" alt="" width={28} height={28} />
+          <Image src="/assets/brand/haunt-mark.svg" alt="" width={28} height={28} priority />
           haunt.log <i className="dot" aria-hidden />
         </Link>
         <div className="relative z-10 mx-auto w-[min(70%,26rem)] [animation:float-bob_6s_ease-in-out_infinite]">
