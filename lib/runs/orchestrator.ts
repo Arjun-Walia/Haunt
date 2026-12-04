@@ -6,7 +6,6 @@ import type { Browser } from "playwright";
 import { createModelClient } from "../ai";
 import type { ModelClient } from "../ai/client";
 import { createDecider } from "../agent/brain";
-import { ghostContext, ghostPage, launchBrowser } from "../agent/browser";
 import type { RunEvent } from "../agent/events";
 import { runGhost } from "../agent/loop";
 import { customPersona, presetPersona } from "../agent/personas";
@@ -65,6 +64,9 @@ function validateStart(user: SessionUser, input: NewRunInput, settings: Effectiv
 
 /** Validates, records and launches a run in the background. Returns immediately. */
 export async function startRun(user: SessionUser, input: NewRunInput): Promise<Run> {
+  if (process.env.VERCEL) {
+    throw new HttpError(503, "Ghost runs need a real Chromium browser, which this hosted demo can't run. Run Haunt locally to watch ghosts walk a site (see the README).");
+  }
   const settings = await getEffectiveSettings(user.id);
   validateStart(user, input, settings);
 
@@ -130,6 +132,8 @@ async function walkOne(args: {
 }): Promise<GhostResult> {
   const { run, ghost, browser, settings, client, signal, emit } = args;
   const base: GhostResult = { ghostId: ghost.ghostId, personaId: ghost.persona.id, status: "error", steps: [], issues: [], frustration: 0, dropOffStep: 0 };
+  // Loaded on demand: Playwright can't load on serverless hosts, and every runs route imports this file.
+  const { ghostContext, ghostPage } = await import("../agent/browser");
   const context = await ghostContext(browser, { viewport: run.options.viewport, network: run.options.network, allowedOrigins: settings.allowedOrigins });
   try {
     emit({ type: "ghost_status", ghostId: ghost.ghostId, phase: "starting" });
@@ -176,6 +180,7 @@ async function execute(run: Run, settings: EffectiveSettings, signal: AbortSigna
     await save({ status: "running" });
     emit({ type: "run_status", status: "running", message: client ? `${client.label} · ${agentModelFor(settings)}${client.supportsImages ? " · sees screenshots" : " · text only"}` : "Mock mode: scripted ghosts" });
 
+    const { launchBrowser } = await import("../agent/browser");
     browser = await launchBrowser(settings.headful);
     signal.addEventListener("abort", () => void browser?.close().catch(() => undefined), { once: true });
 
