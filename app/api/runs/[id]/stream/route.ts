@@ -14,14 +14,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const user = await getUser();
   if (!user) return fail(401, "Sign in first.");
   const { id } = await params;
-  if (!getRun(user.id, id)) return fail(404, "Run not found.");
+  if (!(await getRun(user.id, id))) return fail(404, "Run not found.");
 
   const url = new URL(request.url);
   const after = Number(request.headers.get("last-event-id") ?? url.searchParams.get("after") ?? 0) || 0;
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
-    start(controller) {
+    async start(controller) {
       let lastSeq = after;
       let closed = false;
       const send = (event: StoredEvent) => {
@@ -40,12 +40,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
           /* already closed */
         }
       };
-      // Subscribe first, then replay, so nothing slips between the two.
-      const unsubscribe = subscribe(id, (event) => {
+      const deliver = (event: StoredEvent) => {
         send(event);
         if (event.type === "run_status" && ["done", "failed", "stopped"].includes(event.status)) setTimeout(close, 250);
-      });
-      for (const event of eventsSince(id, after)) send(event);
+      };
+      // Subscribe first, then replay, so nothing slips between the two; live events wait until the replay is out.
+      let live: StoredEvent[] | null = [];
+      const unsubscribe = subscribe(id, (event) => (live ? live.push(event) : deliver(event)));
+      for (const event of await eventsSince(id, after)) send(event);
+      const held = live;
+      live = null;
+      held.forEach(deliver);
       if (!isRunActive(id)) {
         controller.enqueue(encoder.encode("event: idle\ndata: {}\n\n"));
       }

@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { decrypt, encrypt, maskSecret } from "./crypto";
-import { db } from "./db";
+import { query } from "./db";
 import { env, PROVIDERS, serverAllowedOrigins, type ProviderId } from "./env";
 
 const originSchema = z
@@ -98,10 +98,8 @@ export interface SettingsView {
   providerProblem: string | null;
 }
 
-function readStored(userId: string): StoredSettings {
-  const row = db().prepare("SELECT payload FROM user_settings WHERE user_id = ?").get(userId) as
-    | { payload: string }
-    | undefined;
+async function readStored(userId: string): Promise<StoredSettings> {
+  const [row] = await query<{ payload: string }>("SELECT payload FROM user_settings WHERE user_id = $1", [userId]);
   if (!row) return {};
   try {
     return StoredSettingsSchema.parse(JSON.parse(decrypt(row.payload)));
@@ -111,18 +109,20 @@ function readStored(userId: string): StoredSettings {
   }
 }
 
-function writeStored(userId: string, value: StoredSettings): void {
+async function writeStored(userId: string, value: StoredSettings): Promise<void> {
   const payload = encrypt(JSON.stringify(StoredSettingsSchema.parse(value)));
-  db()
-    .prepare(
-      `INSERT INTO user_settings (user_id, payload, updated_at) VALUES (?, ?, ?)
-       ON CONFLICT(user_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-    )
-    .run(userId, payload, Date.now());
+  await query(
+    `INSERT INTO user_settings (user_id, payload, updated_at) VALUES ($1, $2, $3)
+     ON CONFLICT (user_id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+    [userId, payload, Date.now()],
+  );
 }
 
-export function getEffectiveSettings(userId: string): EffectiveSettings {
-  const s = readStored(userId);
+export async function getEffectiveSettings(userId: string): Promise<EffectiveSettings> {
+  return resolveSettings(await readStored(userId));
+}
+
+function resolveSettings(s: StoredSettings): EffectiveSettings {
   const e = env();
   const userAllowedOrigins = s.allowedOrigins ?? [];
   return {
@@ -178,9 +178,9 @@ export function providerProblem(s: EffectiveSettings): string | null {
   }
 }
 
-export function getSettingsView(userId: string): SettingsView {
-  const stored = readStored(userId);
-  const eff = getEffectiveSettings(userId);
+export async function getSettingsView(userId: string): Promise<SettingsView> {
+  const stored = await readStored(userId);
+  const eff = resolveSettings(stored);
   const secret = (field: SecretField): SettingsView["secrets"][SecretField] => {
     const value = eff[field];
     const source: Source = stored[field] ? "you" : value ? "server" : "none";
@@ -201,8 +201,8 @@ export function getSettingsView(userId: string): SettingsView {
   };
 }
 
-export function updateSettings(userId: string, update: SettingsUpdate): SettingsView {
-  const current = readStored(userId);
+export async function updateSettings(userId: string, update: SettingsUpdate): Promise<SettingsView> {
+  const current = await readStored(userId);
   const next: Record<string, unknown> = { ...current };
   for (const [key, value] of Object.entries(update)) {
     if (value === undefined) continue;
@@ -214,6 +214,6 @@ export function updateSettings(userId: string, update: SettingsUpdate): Settings
     }
     next[key] = value;
   }
-  writeStored(userId, next as StoredSettings);
+  await writeStored(userId, next as StoredSettings);
   return getSettingsView(userId);
 }

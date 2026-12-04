@@ -1,7 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
-import { db } from "./db";
+import { pool } from "./db";
 import { authSecret, env } from "./env";
 
 const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
@@ -37,7 +37,7 @@ function createAuth() {
     baseURL: e.BETTER_AUTH_URL,
     trustedOrigins: developmentOrigins(e.BETTER_AUTH_URL),
     secret: authSecret(),
-    database: db(),
+    database: pool(),
     emailAndPassword: {
       enabled: true,
       disableSignUp: !e.HAUNT_SIGNUPS_ENABLED,

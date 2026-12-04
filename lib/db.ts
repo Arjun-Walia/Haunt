@@ -1,20 +1,27 @@
 import "server-only";
-import fs from "node:fs";
-import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import { dataDir } from "./env";
+import pg from "pg";
+import { env } from "./env";
 
-const globalForDb = globalThis as unknown as { __hauntDb?: DatabaseSync };
+// BIGINT (ms timestamps, COUNT) as JS numbers; values stay far below 2^53.
+pg.types.setTypeParser(20, Number);
 
-/** Shared SQLite handle. Survives dev hot reloads via globalThis. */
-export function db(): DatabaseSync {
-  if (globalForDb.__hauntDb) return globalForDb.__hauntDb;
-  const dir = dataDir();
-  fs.mkdirSync(dir, { recursive: true });
-  const handle = new DatabaseSync(path.join(dir, "haunt.db"));
-  handle.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
-  globalForDb.__hauntDb = handle;
+const globalForDb = globalThis as unknown as { __hauntPool?: pg.Pool };
+
+/** Shared Postgres pool. Survives dev hot reloads via globalThis. */
+export function pool(): pg.Pool {
+  if (globalForDb.__hauntPool) return globalForDb.__hauntPool;
+  const url = env().DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set. See .env.example.");
+  const isLocal = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
+  // shortcut: hosted DBs get TLS without CA verification; add sslmode=verify-full&sslrootcert=<ca.crt> to DATABASE_URL to verify.
+  const handle = new pg.Pool({ connectionString: url, ssl: isLocal ? undefined : { rejectUnauthorized: false } });
+  globalForDb.__hauntPool = handle;
   return handle;
+}
+
+/** Runs one parameterised statement ($1, $2, …) and returns its rows. */
+export async function query<T>(text: string, params: unknown[] = []): Promise<T[]> {
+  return (await pool().query(text, params)).rows as T[];
 }
 
 const APP_MIGRATIONS: { id: string; sql: string }[] = [
@@ -24,7 +31,7 @@ const APP_MIGRATIONS: { id: string; sql: string }[] = [
       CREATE TABLE IF NOT EXISTS user_settings (
         user_id TEXT PRIMARY KEY,
         payload TEXT NOT NULL,
-        updated_at INTEGER NOT NULL
+        updated_at BIGINT NOT NULL
       );
       CREATE TABLE IF NOT EXISTS runs (
         id TEXT PRIMARY KEY,
@@ -36,53 +43,53 @@ const APP_MIGRATIONS: { id: string; sql: string }[] = [
         ghosts TEXT NOT NULL,
         report TEXT,
         error TEXT,
-        created_at INTEGER NOT NULL,
-        finished_at INTEGER
+        created_at BIGINT NOT NULL,
+        finished_at BIGINT
       );
       CREATE INDEX IF NOT EXISTS runs_user_idx ON runs (user_id, created_at DESC);
       CREATE TABLE IF NOT EXISTS run_events (
-        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        seq BIGSERIAL PRIMARY KEY,
         run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
         ghost_id TEXT,
         type TEXT NOT NULL,
         payload TEXT NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at BIGINT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS run_events_run_idx ON run_events (run_id, seq);
       CREATE TABLE IF NOT EXISTS interviews (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id BIGSERIAL PRIMARY KEY,
         run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
         ghost_id TEXT NOT NULL,
         role TEXT NOT NULL,
         content TEXT NOT NULL,
-        created_at INTEGER NOT NULL
+        created_at BIGINT NOT NULL
       );
     `,
   },
 ];
 
 /** Applies Haunt's own tables (auth tables are handled by Better Auth's migrator). */
-export function migrateAppTables(): string[] {
-  const handle = db();
-  handle.exec(
-    "CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)",
-  );
-  const applied = new Set(
-    (handle.prepare("SELECT id FROM app_migrations").all() as { id: string }[]).map((r) => r.id),
-  );
-  const ran: string[] = [];
-  for (const m of APP_MIGRATIONS) {
-    if (applied.has(m.id)) continue;
-    handle.exec("BEGIN");
-    try {
-      handle.exec(m.sql);
-      handle.prepare("INSERT INTO app_migrations (id, applied_at) VALUES (?, ?)").run(m.id, Date.now());
-      handle.exec("COMMIT");
-      ran.push(m.id);
-    } catch (err) {
-      handle.exec("ROLLBACK");
-      throw new Error(`App migration ${m.id} failed: ${(err as Error).message}`);
+export async function migrateAppTables(): Promise<string[]> {
+  const client = await pool().connect();
+  try {
+    await client.query("CREATE TABLE IF NOT EXISTS app_migrations (id TEXT PRIMARY KEY, applied_at BIGINT NOT NULL)");
+    const applied = new Set((await client.query<{ id: string }>("SELECT id FROM app_migrations")).rows.map((r) => r.id));
+    const ran: string[] = [];
+    for (const m of APP_MIGRATIONS) {
+      if (applied.has(m.id)) continue;
+      await client.query("BEGIN");
+      try {
+        await client.query(m.sql);
+        await client.query("INSERT INTO app_migrations (id, applied_at) VALUES ($1, $2)", [m.id, Date.now()]);
+        await client.query("COMMIT");
+        ran.push(m.id);
+      } catch (err) {
+        await client.query("ROLLBACK");
+        throw new Error(`App migration ${m.id} failed: ${(err as Error).message}`);
+      }
     }
+    return ran;
+  } finally {
+    client.release();
   }
-  return ran;
 }

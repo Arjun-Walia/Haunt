@@ -6,7 +6,7 @@ import { getEffectiveSettings, providerProblem } from "@/lib/settings";
 /** Tests the saved provider settings by listing the models the key can use. */
 export const POST = handle(async () => {
   const user = await requireApiUser();
-  const settings = getEffectiveSettings(user.id);
+  const settings = await getEffectiveSettings(user.id);
   if (settings.provider === "mock") return ok({ provider: "mock", models: [] as string[] });
   const problem = providerProblem(settings);
   if (problem) throw new HttpError(400, problem);

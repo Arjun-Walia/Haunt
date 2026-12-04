@@ -6,7 +6,6 @@ import type { Browser } from "playwright";
 import { createModelClient } from "../ai";
 import type { ModelClient } from "../ai/client";
 import { createDecider } from "../agent/brain";
-import { ghostContext, ghostPage, launchBrowser } from "../agent/browser";
 import type { RunEvent } from "../agent/events";
 import { runGhost } from "../agent/loop";
 import { customPersona, presetPersona } from "../agent/personas";
@@ -30,8 +29,19 @@ interface ActiveRun {
 const globalForRuns = globalThis as unknown as { __hauntActive?: Map<string, ActiveRun> };
 const active = (globalForRuns.__hauntActive ??= new Map<string, ActiveRun>());
 
+const queues = new Map<string, Promise<void>>();
+
+/** Runs one run's DB writes in call order, so events keep their seq order and ghost updates don't race. */
+function serial(runId: string, task: () => Promise<unknown>): Promise<void> {
+  const next = (queues.get(runId) ?? Promise.resolve())
+    .then(task)
+    .then(() => undefined, (err: unknown) => console.error(`[run ${runId}] write failed`, err));
+  queues.set(runId, next);
+  return next;
+}
+
 function emitter(runId: string) {
-  return (event: RunEvent) => publish(runId, appendEvent(runId, event));
+  return (event: RunEvent) => void serial(runId, async () => publish(runId, await appendEvent(runId, event)));
 }
 
 function personasFor(input: NewRunInput): Persona[] {
@@ -53,8 +63,11 @@ function validateStart(user: SessionUser, input: NewRunInput, settings: Effectiv
 }
 
 /** Validates, records and launches a run in the background. Returns immediately. */
-export function startRun(user: SessionUser, input: NewRunInput): Run {
-  const settings = getEffectiveSettings(user.id);
+export async function startRun(user: SessionUser, input: NewRunInput): Promise<Run> {
+  if (process.env.VERCEL) {
+    throw new HttpError(503, "Ghost runs need a real Chromium browser, which this hosted demo can't run. Run Haunt locally to watch ghosts walk a site (see the README).");
+  }
+  const settings = await getEffectiveSettings(user.id);
   validateStart(user, input, settings);
 
   const run: Run = {
@@ -83,12 +96,16 @@ export function startRun(user: SessionUser, input: NewRunInput): Run {
     createdAt: Date.now(),
     finishedAt: null,
   };
-  insertRun(run);
+  await insertRun(run);
   const abort = new AbortController();
   active.set(run.id, { userId: user.id, abort });
   emitter(run.id)({ type: "run_status", status: "queued" });
 
-  void execute(run, settings, abort.signal).finally(() => active.delete(run.id));
+  void execute(run, settings, abort.signal).finally(async () => {
+    active.delete(run.id);
+    await queues.get(run.id);
+    queues.delete(run.id);
+  });
   return run;
 }
 
@@ -115,6 +132,8 @@ async function walkOne(args: {
 }): Promise<GhostResult> {
   const { run, ghost, browser, settings, client, signal, emit } = args;
   const base: GhostResult = { ghostId: ghost.ghostId, personaId: ghost.persona.id, status: "error", steps: [], issues: [], frustration: 0, dropOffStep: 0 };
+  // Loaded on demand: Playwright can't load on serverless hosts, and every runs route imports this file.
+  const { ghostContext, ghostPage } = await import("../agent/browser");
   const context = await ghostContext(browser, { viewport: run.options.viewport, network: run.options.network, allowedOrigins: settings.allowedOrigins });
   try {
     emit({ type: "ghost_status", ghostId: ghost.ghostId, phase: "starting" });
@@ -150,15 +169,18 @@ async function execute(run: Run, settings: EffectiveSettings, signal: AbortSigna
   let ghosts = run.ghosts;
   const saveGhost = (g: RunGhost) => {
     ghosts = ghosts.map((x) => (x.ghostId === g.ghostId ? g : x));
-    updateRun(run.id, { ghosts });
+    const snapshot = ghosts;
+    void serial(run.id, () => updateRun(run.id, { ghosts: snapshot }));
   };
+  const save = (patch: Parameters<typeof updateRun>[1]) => serial(run.id, () => updateRun(run.id, patch));
   let browser: Browser | null = null;
   try {
     await fs.mkdir(runDir(run.id), { recursive: true });
     const client = createModelClient(settings);
-    updateRun(run.id, { status: "running" });
+    await save({ status: "running" });
     emit({ type: "run_status", status: "running", message: client ? `${client.label} · ${agentModelFor(settings)}${client.supportsImages ? " · sees screenshots" : " · text only"}` : "Mock mode: scripted ghosts" });
 
+    const { launchBrowser } = await import("../agent/browser");
     browser = await launchBrowser(settings.headful);
     signal.addEventListener("abort", () => void browser?.close().catch(() => undefined), { once: true });
 
@@ -170,18 +192,19 @@ async function execute(run: Run, settings: EffectiveSettings, signal: AbortSigna
       if (g) saveGhost({ ...g, status: r.status, frustration: r.frustration, steps: r.steps.length, dropOffStep: r.dropOffStep, error: r.error });
     }
 
-    updateRun(run.id, { status: "reporting" });
+    await save({ status: "reporting" });
     emit({ type: "run_status", status: "reporting", message: "Writing the friction report" });
-    const fresh = getRun(run.userId, run.id) ?? run;
+    await serial(run.id, async () => undefined); // let queued ghost updates land before reading back
+    const fresh = (await getRun(run.userId, run.id)) ?? run;
     const report = await buildReport(fresh, results, signal.aborted ? null : client, settings, new AbortController().signal);
     const status = signal.aborted ? "stopped" : "done";
-    updateRun(run.id, { report, status, finishedAt: Date.now() });
+    await save({ report, status, finishedAt: Date.now() });
     emit({ type: "report_ready" });
     emit({ type: "run_status", status });
   } catch (err) {
     const message = (err as Error).message.split("\n")[0].slice(0, 400);
     console.error(`[run ${run.id}] failed`, err);
-    updateRun(run.id, { status: "failed", error: message, finishedAt: Date.now() });
+    await save({ status: "failed", error: message, finishedAt: Date.now() });
     emit({ type: "run_status", status: "failed", message });
   } finally {
     await browser?.close().catch(() => undefined);

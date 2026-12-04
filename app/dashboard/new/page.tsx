@@ -10,7 +10,7 @@ export const metadata = { title: "New run" };
 export default async function NewRunPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser("/dashboard/new");
   const isDemo = (await searchParams).demo === "1";
-  const settings = getSettingsView(user.id);
+  const settings = await getSettingsView(user.id);
   const base = new URL(env().BETTER_AUTH_URL).origin;
   return (
     <NewRunForm

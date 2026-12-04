@@ -19,6 +19,7 @@ export type ProviderId = (typeof PROVIDERS)[number];
 
 const EnvSchema = z.object({
   BETTER_AUTH_URL: z.string().url().default("http://localhost:3000"),
+  DATABASE_URL: optional,
   BETTER_AUTH_SECRET: optional,
   HAUNT_ENCRYPTION_KEY: optional,
   HAUNT_SIGNUPS_ENABLED: z
